@@ -233,10 +233,11 @@ window.lrmsLiveSync = {
     _lastError: null,
 
     getUrl: function () {
+        const OLD_LEGACY_URL = 'https://script.google.com/macros/s/AKfycbztSwwGSQkUPZz78OMfICplOlPJD8QEjJnuddrwJg_Wnv-meDKpWbvbcLhE1gbyBI0S/exec';
         const liveUrl = (localStorage.getItem(SYNC_URL_KEY) || '').trim();
-        if (liveUrl) return liveUrl;
+        if (liveUrl && liveUrl !== OLD_LEGACY_URL) return liveUrl;
         const fallbackUrl = (localStorage.getItem(SYNC_FALLBACK_URL_KEY) || '').trim();
-        if (fallbackUrl) return fallbackUrl;
+        if (fallbackUrl && fallbackUrl !== OLD_LEGACY_URL) return fallbackUrl;
         return DEFAULT_LIVE_SYNC_URL;
     },
 
@@ -430,25 +431,52 @@ window.lrmsLiveSync = {
     pushAllLocalData: async function () {
         const url = this.getUrl();
         if (!url) throw new Error('Live Sync URL is not configured.');
-        const stores = ['customers', 'actions', 'documents', 'users', 'activity_logs', 'restructures', 'message_queue', 'npl_statements'];
+        const stores = ['customers', 'actions', 'users', 'restructures', 'message_queue', 'npl_statements', 'activity_logs', 'documents'];
         const allItems = [];
         for (const store of stores) {
             const rows = await window.db.getAll(store);
-            rows.forEach(r => allItems.push({ store, record: r }));
+            rows.forEach(r => {
+                if (r && r.id) allItems.push({ store, record: r });
+            });
         }
         if (allItems.length === 0) return 0;
 
         this._setStatus('syncing');
-        for (let i = 0; i < allItems.length; i += 50) {
-            const chunk = allItems.slice(i, i + 50);
+
+        // Build size-aware batches (keep each POST under ~400KB and max 25 items)
+        const batches = [];
+        let currentBatch = [];
+        let currentBytes = 0;
+
+        for (const item of allItems) {
+            const itemSize = JSON.stringify(item).length;
+            if (currentBatch.length >= 25 || (currentBatch.length > 0 && currentBytes + itemSize > 400000)) {
+                batches.push(currentBatch);
+                currentBatch = [];
+                currentBytes = 0;
+            }
+            currentBatch.push(item);
+            currentBytes += itemSize;
+        }
+        if (currentBatch.length > 0) batches.push(currentBatch);
+
+        for (let b = 0; b < batches.length; b++) {
+            const chunk = batches[b];
             const resp = await fetch(url, {
                 method: 'POST',
                 body: JSON.stringify({ action: 'batchUpsert', items: chunk }),
                 headers: { 'Content-Type': 'text/plain' }
             });
-            const res = await resp.json().catch(() => ({ success: false }));
-            if (!res.success) throw new Error(res.error || 'Initial upload failed');
+            const rawText = await resp.text();
+            let res;
+            try {
+                res = JSON.parse(rawText);
+            } catch (e) {
+                throw new Error(`Server returned non-JSON (batch ${b + 1}/${batches.length}): ` + rawText.substring(0, 150));
+            }
+            if (!res.success) throw new Error(res.error || `Upload failed on batch ${b + 1}/${batches.length}`);
         }
+
         this._setStatus('synced');
         return allItems.length;
     },

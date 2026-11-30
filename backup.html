@@ -638,7 +638,13 @@
     window.initPage = async function() {
         if (typeof lucide !== 'undefined') lucide.createIcons({ root: document.querySelector('.main-content') || document.body });
 
-        const savedUrl = localStorage.getItem(WEBAPP_URL_KEY) || DEFAULT_WEBAPP_URL;
+        const OLD_LEGACY_URL = 'https://script.google.com/macros/s/AKfycbztSwwGSQkUPZz78OMfICplOlPJD8QEjJnuddrwJg_Wnv-meDKpWbvbcLhE1gbyBI0S/exec';
+        let savedUrl = localStorage.getItem(WEBAPP_URL_KEY) || DEFAULT_WEBAPP_URL;
+        if (savedUrl === OLD_LEGACY_URL) {
+            savedUrl = DEFAULT_WEBAPP_URL;
+            localStorage.setItem(WEBAPP_URL_KEY, savedUrl);
+            localStorage.setItem('lrms_live_sync_url', savedUrl);
+        }
         document.getElementById('gdriveWebAppUrl').value = savedUrl;
 
         const lastSync = localStorage.getItem(LAST_SYNC_KEY);
