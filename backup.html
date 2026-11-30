@@ -551,15 +551,24 @@
                         </div>
                     </div>
 
-                    <!-- Hidden input to keep DOM scripts happy -->
-                    <input type="hidden" id="gdriveWebAppUrl">
+                    <!-- Live Sync & Backup Web App URL -->
+                    <div style="margin:12px 0;">
+                        <label for="gdriveWebAppUrl" style="display:block;font-size:0.78rem;font-weight:600;color:#475569;margin-bottom:4px;">Google Apps Script Web App URL (Live Sync + Backup)</label>
+                        <input type="text" id="gdriveWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.85rem;">
+                    </div>
 
-                    <div class="gdrive-btns">
+                    <div class="gdrive-btns" style="flex-wrap:wrap;gap:8px;">
                         <button class="btn-test" onclick="testGDriveConnection()" id="btnTestConn">
                             <i data-lucide="plug" style="width:15px;height:15px"></i> TEST CONNECTION
                         </button>
+                        <button class="btn-sync-now" onclick="enableLiveSyncFromInput()" id="btnEnableLiveSync" style="background:#16a34a;">
+                            <i data-lucide="radio" style="width:15px;height:15px"></i> SAVE & ENABLE LIVE SYNC
+                        </button>
+                        <button class="btn-test" onclick="pushLocalToSheets()" id="btnPushLocalSheets">
+                            <i data-lucide="upload" style="width:15px;height:15px"></i> PUSH LOCAL DATA TO SHEETS
+                        </button>
                         <button class="btn-sync-now" onclick="syncToGDrive()" id="btnSyncNow">
-                            <i data-lucide="refresh-cw" style="width:15px;height:15px"></i> SYNC NOW
+                            <i data-lucide="refresh-cw" style="width:15px;height:15px"></i> BACKUP TO DRIVE
                         </button>
                     </div>
                     <div id="syncStatusBar" style="margin-top: 10px; font-size: 0.85rem; font-weight: 600;"></div>
@@ -601,7 +610,7 @@
     //  BACKUP PAGE LOGIC
     // =====================================================
 
-    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbztSwwGSQkUPZz78OMfICplOlPJD8QEjJnuddrwJg_Wnv-meDKpWbvbcLhE1gbyBI0S/exec';
+    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzSPmNyd8TGX99J1HEj0U1yD6Xo5elyRwD9rhufjgcMAm3S92ME5vMOAbhhsLJgDcs/exec';
     const GDRIVE_FOLDER_ID = '1CFCHkHmntYm1aR1Am0Nc6X--QszvbeD1';
     const WEBAPP_URL_KEY = 'lrms_gdrive_webapp_url';
     const LAST_SYNC_KEY  = 'lrms_gdrive_last_sync';
@@ -655,6 +664,53 @@
         const el = document.getElementById('syncStatusBar');
         if (el) { el.textContent = msg; el.style.color = color; }
     }
+
+    // ---- Enable Live Sync ----
+    window.enableLiveSyncFromInput = async function() {
+        const url = getWebAppUrl();
+        if (!url) { await lrmsAlert('Please enter the Google Apps Script Web App URL first.'); return; }
+        setSyncStatus('Testing Live Sync endpoint...');
+        try {
+            const sep = url.includes('?') ? '&' : '?';
+            const resp = await fetch(url + sep + 'action=ping', { method: 'GET' });
+            const text = await resp.text();
+            if (!text.includes('pong') && !resp.ok) {
+                throw new Error('Unexpected response: ' + text.substring(0, 120));
+            }
+            if (window.lrmsLiveSync) {
+                window.lrmsLiveSync.setUrl(url);
+            }
+            setSyncStatus('✅ Live Sync enabled! Auto-syncing every 8 seconds.', '#16a34a');
+            await lrmsAlert('✅ Live Sync Enabled!\n\nBoth users using this URL will now stay synced automatically.');
+        } catch (err) {
+            setSyncStatus('❌ Failed: ' + err.message, '#ef4444');
+            await lrmsAlert('Could not enable Live Sync.\n\nError: ' + err.message);
+        }
+    };
+
+    // ---- First-time Migration: Push all Local IndexedDB Data to Google Sheets ----
+    window.pushLocalToSheets = async function() {
+        const url = getWebAppUrl();
+        if (!url) { await lrmsAlert('Please enter the Web App URL first.'); return; }
+        if (!(await lrmsConfirm('Upload all current local records (customers, actions, users, documents, etc.) to Google Sheets?\n\nDo this once on the main PC that has the latest data.'))) return;
+
+        const btn = document.getElementById('btnPushLocalSheets');
+        btn.disabled = true;
+        setSyncStatus('Uploading all local data to Google Sheets...');
+        try {
+            if (window.lrmsLiveSync) {
+                localStorage.setItem('lrms_live_sync_url', url);
+                const count = await window.lrmsLiveSync.pushAllLocalData();
+                setSyncStatus(`✅ Uploaded ${count} records to Google Sheets!`, '#16a34a');
+                await lrmsAlert(`✅ Migration Complete!\n\n${count} records pushed to Google Sheets.`);
+            }
+        } catch (err) {
+            setSyncStatus('❌ Upload failed: ' + err.message, '#ef4444');
+            await lrmsAlert('Upload failed: ' + err.message);
+        } finally {
+            btn.disabled = false;
+        }
+    };
 
     // ---- Test Connection ----
     window.testGDriveConnection = async function() {

@@ -1509,6 +1509,97 @@ async function getOfficerPerformanceMetrics(monthPrefix = null) {
     }
 }
 
+// =====================================================
+//  LIVE SYNC UI BADGE & AUTO-REFRESH HOOK
+// =====================================================
+(function initLiveSyncUI() {
+    let pendingRefresh = false;
+
+    function getOrCreateBadge() {
+        let badge = document.getElementById('lrmsLiveSyncBadge');
+        if (!badge && document.body) {
+            badge = document.createElement('button');
+            badge.id = 'lrmsLiveSyncBadge';
+            badge.type = 'button';
+            badge.className = 'no-print';
+            badge.style.cssText = [
+                'position:fixed', 'bottom:16px', 'right:16px', 'z-index:9990',
+                'display:flex', 'align-items:center', 'gap:8px',
+                'padding:7px 13px', 'border-radius:999px',
+                'background:#ffffff', 'border:1px solid #e2e8f0',
+                'box-shadow:0 4px 14px rgba(15,23,42,0.10)',
+                'font-size:12px', 'font-weight:600', 'color:#334155',
+                'cursor:pointer', 'transition:all 0.2s ease'
+            ].join(';');
+            badge.onclick = () => {
+                if (pendingRefresh && typeof window.initPage === 'function') {
+                    pendingRefresh = false;
+                    window.initPage();
+                    updateBadge(window.lrmsLiveSync?._status || 'synced');
+                    return;
+                }
+                if (window.lrmsLiveSync && window.lrmsLiveSync.isEnabled()) {
+                    window.lrmsLiveSync.syncNow(false);
+                } else {
+                    window.location.href = 'backup.html';
+                }
+            };
+            document.body.appendChild(badge);
+        }
+        return badge;
+    }
+
+    function updateBadge(status, detail) {
+        const badge = getOrCreateBadge();
+        if (!badge) return;
+        if (pendingRefresh) {
+            badge.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#3b82f6;display:inline-block;"></span> New updates • Click to refresh';
+            badge.title = 'Another user updated data. Click to refresh view.';
+            return;
+        }
+        const map = {
+            synced: { color: '#22c55e', text: 'Live Synced', title: 'Connected to Google Sheets. Click to sync now.' },
+            syncing: { color: '#f59e0b', text: 'Syncing...', title: 'Syncing with Google Sheets...' },
+            offline: { color: '#ef4444', text: 'Offline (Queued)', title: 'No internet. Changes saved locally and will auto-sync.' },
+            error: { color: '#ef4444', text: 'Sync Retry...', title: detail || 'Sync error. Will retry automatically.' },
+            unconfigured: { color: '#94a3b8', text: 'Setup Live Sync', title: 'Click to configure Google Sheets Live Sync in Backup.' },
+            idle: { color: '#94a3b8', text: 'Live Sync Ready', title: 'Click to sync now.' }
+        };
+        const cfg = map[status] || map.idle;
+        badge.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${cfg.color};display:inline-block;"></span> ${cfg.text}`;
+        badge.title = cfg.title;
+    }
+
+    window.addEventListener('lrms:syncstatus', (e) => {
+        updateBadge(e.detail?.status, e.detail?.detail);
+    });
+
+    window.addEventListener('lrms:datasync', () => {
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName);
+        const hasModal = Boolean(document.querySelector('.modal-active, #mapPickerModal.open, .modal.open'));
+
+        if (isTyping || hasModal) {
+            pendingRefresh = true;
+            updateBadge('synced');
+        } else if (typeof window.initPage === 'function') {
+            pendingRefresh = false;
+            try {
+                window.initPage();
+            } catch (err) {
+                console.warn('Auto-refresh initPage error:', err);
+            }
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (window.lrmsLiveSync) {
+            updateBadge(window.lrmsLiveSync._status || (window.lrmsLiveSync.isEnabled() ? 'idle' : 'unconfigured'));
+        }
+    });
+})();
+
+
 
 
 
