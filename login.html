@@ -317,6 +317,7 @@
                 if (user.error) throw new Error(user.error);
                 sessionStorage.setItem('lrms_auth', 'true');
                 sessionStorage.setItem('lrms_user', user.username);
+                sessionStorage.setItem('lrms_user_name', user.name || user.username);
                 sessionStorage.setItem('lrms_role', user.role || 'user');
                 window.location.replace('index.html');
             } catch (err) {

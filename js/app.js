@@ -86,7 +86,7 @@ async function initDashboardCharts() {
             if (window.myStatusChart) window.myStatusChart.destroy();
             window.myStatusChart = new Chart(ctx, {
                 type: 'doughnut',
-                data: { labels: Object.keys(statusCounts), datasets: [{ data: Object.values(statusCounts), backgroundColor: ['#c084fc', '#fcd34d', '#f87171', '#60a5fa', '#34d399'] }] },
+                data: { labels: Object.keys(statusCounts), datasets: [{ data: Object.values(statusCounts), backgroundColor: ['#2563eb', '#f5b041', '#ef4444', '#60a5fa', '#10b981'] }] },
                 options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
             });
         }
@@ -98,7 +98,7 @@ async function initDashboardCharts() {
             if (window.myCatChart) window.myCatChart.destroy();
             window.myCatChart = new Chart(catCtx, {
                 type: 'bar',
-                data: { labels: Object.keys(catCounts), datasets: [{ label: 'Customers', data: Object.values(catCounts), backgroundColor: '#7c3aed', borderRadius: 6 }] },
+                data: { labels: Object.keys(catCounts), datasets: [{ label: 'Customers', data: Object.values(catCounts), backgroundColor: '#2563eb', borderRadius: 6 }] },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
             });
         }
@@ -119,6 +119,7 @@ if (!isOnLoginPage) {
 window.handleLogout = function () {
     sessionStorage.removeItem('lrms_auth');
     sessionStorage.removeItem('lrms_user');
+    sessionStorage.removeItem('lrms_user_name');
     sessionStorage.removeItem('lrms_role');
     window.location.replace('login.html');
 };
@@ -309,12 +310,17 @@ window.handleRestore = async function (event) {
     event.target.value = '';
 };
 
-// Admin Menu Visibility
+// Admin Menu Visibility & Active User Name
 window.checkAdmin = function () {
     const role = sessionStorage.getItem('lrms_role');
     if (role === 'admin') {
         document.getElementById('adminMenuLink')?.classList.remove('hidden');
         document.getElementById('settingsMenuLink')?.classList.remove('hidden');
+    }
+    const displayName = sessionStorage.getItem('lrms_user_name') || sessionStorage.getItem('lrms_user');
+    if (displayName) {
+        const userHeaderEl = document.querySelector('.nav-dropdown .dropdown-menu strong');
+        if (userHeaderEl) userHeaderEl.textContent = displayName;
     }
 };
 
@@ -327,6 +333,25 @@ async function addCustomer(customerData) {
     try {
         if (customerData.accountNo) {
             customerData.accountNo = customerData.accountNo.toString().trim();
+            // Auto-inherit shared profile fields from existing member if any are blank
+            try {
+                const existing = await getAllCustomers();
+                const accLower = customerData.accountNo.toLowerCase();
+                const accDigits = typeof digitsOnly === 'function' ? digitsOnly(customerData.accountNo) : '';
+                const sameMember = (existing || []).filter(c => {
+                    const cAcc = (c.accountNo || '').toString().trim();
+                    const cDigits = typeof digitsOnly === 'function' ? digitsOnly(cAcc) : '';
+                    return cAcc.toLowerCase() === accLower || (accDigits && accDigits.length >= 4 && cDigits === accDigits);
+                });
+                for (const m of sameMember) {
+                    if (!customerData.name && m.name) customerData.name = m.name;
+                    if (!customerData.address && m.address) customerData.address = m.address;
+                    if (!customerData.phone && m.phone) customerData.phone = m.phone;
+                    if (!customerData.mapLink && m.mapLink) customerData.mapLink = m.mapLink;
+                }
+            } catch (inheritErr) {
+                console.warn("Profile inherit check skipped:", inheritErr);
+            }
         }
         const todayStr = new Date().toISOString().split('T')[0];
         if (!customerData.addedDate) customerData.addedDate = todayStr;
@@ -440,10 +465,14 @@ function digitsOnly(str) {
 // Helper Function: Add recovery action
 async function addAction(actionData) {
     try {
+        const loggedUser = sessionStorage.getItem('lrms_user_name') || sessionStorage.getItem('lrms_user') || 'System';
+        if (!actionData.addedBy) {
+            actionData.addedBy = loggedUser;
+        }
         await window.db.add("actions", actionData);
         invalidateCache('actions');
         const displayAcc = actionData.loanAccountNo || actionData.customerAccountNo;
-        await logActivity("Log Action", `Logged ${actionData.actionType} for Loan: ${displayAcc}`, "info");
+        await logActivity("Log Action", `Logged ${actionData.actionType} for Loan: ${displayAcc} (By: ${actionData.addedBy})`, "info");
         console.log("Action recorded successfully!");
         return true;
     } catch (error) {
@@ -955,13 +984,16 @@ async function loginUser(username, password) {
     try {
         const normalizedUsername = username.trim().toLowerCase();
 
-        // Hardcoded admin fallback for offline
-        if (normalizedUsername === 'admin' && password === 'Gscs@123') {
+        // Configured system accounts
+        if (normalizedUsername === 'admin' && password === 'admin123') {
             return { username: 'admin', name: 'Administrator', role: 'admin' };
+        }
+        if (normalizedUsername === 'nisansala' && password === '102030') {
+            return { username: 'Nisansala', name: 'Nisansala', role: 'user' };
         }
 
         const allUsers = await window.db.getAll("users");
-        const user = allUsers.find(u => u.username === normalizedUsername);
+        const user = allUsers.find(u => (u.username || '').toLowerCase() === normalizedUsername);
 
         if (!user) {
             return { error: 'Username not found' };
@@ -981,15 +1013,25 @@ async function loginUser(username, password) {
 async function ensureDefaultAdmin() {
     try {
         const users = await window.db.getAll("users");
-        if (users.length === 0 || !users.some(u => u.username === 'admin')) {
+        if (users.length === 0 || !users.some(u => (u.username || '').toLowerCase() === 'admin')) {
             await window.db.add("users", {
                 id: "admin-default-id",
                 name: "Administrator",
                 username: "admin",
-                password: "Gscs@123",
+                password: "admin123",
                 role: "admin"
             });
             console.log("Default admin user created in IndexedDB.");
+        }
+        if (!users.some(u => (u.username || '').toLowerCase() === 'nisansala')) {
+            await window.db.add("users", {
+                id: "user-nisansala-id",
+                name: "Nisansala",
+                username: "Nisansala",
+                password: "102030",
+                role: "user"
+            });
+            console.log("Default user Nisansala created in IndexedDB.");
         }
     } catch (e) {
         console.warn("Failed to check/create default admin:", e);
@@ -1233,7 +1275,9 @@ window.navigate = function (url) {
 // ---- Activity Logging System ----
 async function logActivity(action, details, type = 'info') {
     try {
+        const loggedUser = sessionStorage.getItem('lrms_user_name') || sessionStorage.getItem('lrms_user') || 'System';
         const logData = {
+            user: loggedUser,
             action,
             details,
             type, // info, success, warning, danger

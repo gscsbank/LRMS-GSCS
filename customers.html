@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers - LRMS</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/db.js?v=3.15"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- PDF.js for Client-Side PDF Parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <link rel="stylesheet" href="css/style.css?v=7.0">
+    <!-- Leaflet Map for Location Picker -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+
+        body.modal-active {
+            overflow: hidden !important;
+        }
+
+        /* Map Picker Modal */
+        #mapPickerModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+        }
+        #mapPickerModal.open { display: flex; }
+        .map-picker-box {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+            width: min(720px, 96vw);
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .map-picker-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #f8fafc;
+        }
+        .map-picker-header h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+        .map-search-bar {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+        .map-search-input {
+            flex: 1;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            outline: none;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: border-color .2s;
+        }
+        .map-search-input:focus { border-color: #4f46e5; }
+        .map-search-btn {
+            padding: 8px 18px;
+            background: #4f46e5;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background .2s;
+            white-space: nowrap;
+        }
+        .map-search-btn:hover { background: #4338ca; }
+        #mapPickerContainer {
+            flex: 1;
+            min-height: 350px;
+        }
+        .map-picker-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #f8fafc;
+            flex-wrap: wrap;
+        }
+        #mapSelectedAddr {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+            min-width: 0;
+        }
+        .map-use-btn {
+            padding: 9px 22px;
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background .2s;
+            white-space: nowrap;
+        }
+        .map-use-btn:hover { background: #15803d; }
+        .map-use-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    </style>
+</head>
+
+<body>
+    
+
+    <!-- Main -->
+        <!-- Modern Top Navigation -->
+    <nav class="modern-top-nav">
+        <div class="nav-container">
+                        <div class="nav-logo">
+                <div class="logo-wrapper">
+                    <img src="assets/logo.png" alt="Logo">
+                </div>
+                <div class="brand-info">
+                    <span class="nav-brand">GSCS Bank</span>
+                    <span class="system-name">Loan Recovery System</span>
+                    <span class="powered-by">System Engine : <span class="power-glow" style="color:#60a5fa;font-weight:800">IRAASOFT OS</span></span>
+                </div>
+            </div>
+                                    <div class="nav-links" id="topNavLinks">
+                <a href="index.html" class="nav-link"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a>
+                <a href="customers.html" class="nav-link active"><i data-lucide="users"></i> <span>Customers</span></a>
+                <a href="bulk-messenger.html" class="nav-link"><i data-lucide="send"></i> <span>Messenger</span></a>
+                <a href="categories.html" class="nav-link"><i data-lucide="layers"></i> <span>Categories</span></a>
+                <a href="reports.html" class="nav-link"><i data-lucide="file-bar-chart"></i> <span>Reports</span></a>
+                <a href="monthly-report.html" class="nav-link"><i data-lucide="book-open"></i> <span>Monthly Report</span></a>
+                <a href="letters.html" class="nav-link"><i data-lucide="file-text"></i> <span>Letters</span></a>
+                <a href="field-visit.html" class="nav-link"><i data-lucide="map-pin"></i> <span>Field Visit</span></a>
+                <a href="reminders.html" class="nav-link"><i data-lucide="bell"></i> <span>Reminders</span></a>
+                <a href="legal-actions.html" class="nav-link"><i data-lucide="scale"></i> <span>Legal Actions</span></a>
+                <a href="closed-loans.html" class="nav-link"><i data-lucide="archive"></i> <span>Closed Loans</span></a>
+            </div>
+
+            <div class="nav-right">
+                
+                
+                <div class="nav-dropdown">
+                    <button class="nav-circle-btn"><i data-lucide="user"></i></button>
+                    <div class="dropdown-menu align-right" style="width:220px">
+                        <div style="padding:12px; border-bottom:1px solid var(--border); margin-bottom:4px">
+                            <strong style="display:block;color:var(--text-primary)">Administrator</strong>
+                            <span style="font-size:0.75rem;color:var(--text-secondary)">Welcome back</span>
+                        </div>
+                        <a href="javascript:void(0)" onclick="handleBackup()"><i data-lucide="download-cloud"></i> Backup Data</a>
+                        <a href="javascript:void(0)" onclick="document.getElementById('restoreFile').click()"><i data-lucide="upload-cloud"></i> Restore Data</a>
+                        <a href="backup.html"><i data-lucide="database-backup"></i> Backup &amp; Sync</a>
+                        <a href="admin.html" id="adminMenuLink" class="admin-only hidden"><i data-lucide="users"></i> Manage Users</a>
+                        <a href="settings.html" id="settingsMenuLink" class="admin-only hidden"><i data-lucide="settings"></i> Settings</a>
+                        <div style="border-top:1px solid var(--border); margin:4px 0"></div>
+                        <a href="#" onclick="handleLogout()" style="color:#ef4444"><i data-lucide="log-out"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- Main -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="top-header">
+            
+            <div>
+                <h2>Customers</h2>
+                <p>Search, filter &amp; manage all customer loan accounts</p>
+            </div>
+            <div style="margin-left:auto; text-align:right; margin-right:20px" class="no-print">
+                <div id="currentDate"
+                    style="font-size:0.8rem; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em">
+                    Loading Date...</div>
+                <div id="currentTime" style="font-size:1.2rem; font-weight:800; color:#1e1b4b">00:00:00</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+                <button onclick="document.getElementById('pdfUploadInput').click()" class="btn btn-secondary" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe;">
+                    <i data-lucide="file-text"></i> Import Loans PDF
+                </button>
+                <button onclick="toggleModal()" class="btn btn-primary">
+                    <i data-lucide="user-plus"></i> Add Customer
+                </button>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <div class="content-area">
+
+            <!-- Customer List Section -->
+            <div class="card" style="margin-bottom:24px">
+                <div class="card-header">
+                    <h3><i data-lucide="users" style="width:18px;height:18px;color:#2563eb"></i> Customer List</h3>
+                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                        <div class="search-wrap" style="width:220px">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input type="text" id="searchInput" class="search-input" placeholder="Search Name / Acc...">
+                        </div>
+                        <div class="filter-wrap" style="width:200px">
+                            <select id="statusFilter" class="form-select" onchange="loadTableData()" style="height:38px; font-size:0.875rem; border-radius:10px; border:1px solid #e5e7eb; padding:0 12px; font-weight:500; color:#4b5563; outline:none; cursor:pointer">
+                                <option value="all">All Statuses</option>
+                                <option value="added_today">Added Today (අද එක් වූ)</option>
+                                <option value="Normal">Normal</option>
+                                <option value="High Risk">High Risk</option>
+                                <option value="Legal Action">Legal Action</option>
+                                <option value="Loan Closed">Loan Closed</option>
+                            </select>
+                        </div>
+                        <div class="filter-wrap" style="width:180px">
+                            <select id="categoryFilter" class="form-select" onchange="loadTableData()" style="height:38px; font-size:0.875rem; border-radius:10px; border:1px solid #e5e7eb; padding:0 12px; font-weight:500; color:#4b5563; outline:none; cursor:pointer">
+                                <option value="all">All Categories</option>
+                                <option>Instant Loan</option>
+                                <option>General Loan</option>
+                                <option>Business Loan</option>
+                                <option>Long Term Loan</option>
+                                <option>Advanced Loan</option>
+                                <option>Festival Loan</option>
+                                <option>Athwela Team Loan</option>
+                                <option>Athamaru Loan</option>
+                                <option>Swashakthi Loan 01</option>
+                                <option>Swashakthi Loan 02</option>
+                                <option>Sap Loan</option>
+                                <option>Suhuru Farm Loan</option>
+                                <option>Equipment Loan</option>
+                                <option>Usawigatha Loan</option>
+                            </select>
+                        </div>
+                        <!-- View toggle -->
+                        <div class="view-toggle-container" style="display:inline-flex;background:#f1f5f9;padding:4px;border-radius:99px;border:1px solid var(--border)">
+                            <button class="view-btn active" id="btnDashCard" onclick="setDashView('card')" style="padding:5px 14px;font-size:0.75rem;font-weight:700;border-radius:99px;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .2s;background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08)">
+                                <i data-lucide="grid-2x2" style="width:13px;height:13px"></i> Cards
+                            </button>
+                            <button class="view-btn" id="btnDashList" onclick="setDashView('list')" style="padding:5px 14px;font-size:0.75rem;font-weight:700;border-radius:99px;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .2s;background:transparent;color:var(--text-secondary)">
+                                <i data-lucide="table-2" style="width:13px;height:13px"></i> Table
+                            </button>
+                        </div>
+                        <div id="restoreStatus" style="font-size:0.75rem; color:#2563eb; font-weight:700;"></div>
+                    </div>
+                </div>
+                <!-- Card Grid View -->
+                <div id="dashCardGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;padding:20px 24px;align-items:start">
+                    <div style="grid-column:1/-1;text-align:center;color:#9ca3af;padding:32px">Loading customers...</div>
+                </div>
+                <!-- Table View -->
+                <div id="dashTableView" style="display:none;overflow-x:auto">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;text-align:center"><input type="checkbox" id="selectAll"></th>
+                                <th style="width:50px;text-align:center">#</th>
+                                <th>Account</th>
+                                <th>Name</th>
+                                <th>Loan Info</th>
+                                <th style="text-align:center">Status</th>
+                                <th style="text-align:center" class="no-print">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customerTableBody">
+                            <tr><td colspan="7" style="text-align:center;padding:32px;color:#9ca3af">Loading data</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="bulkActionBar"
+                class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white shadow-2xl border border-violet-100 px-6 py-4 rounded-full hidden items-center gap-4 z-50">
+                <span id="bulkCountText" class="text-sm font-bold text-violet-700">0 selected</span>
+                <div class="h-6 w-px bg-gray-200"></div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Template:</span>
+                    <select id="bulkTemplate"
+                        class="text-xs font-bold text-violet-600 bg-violet-50 border-none rounded-md px-2 py-1 cursor-pointer outline-none">
+                        <option value="normal">Normal Reminder</option>
+                        <option value="legal">Legal Warning</option>
+                    </select>
+                </div>
+                <div class="h-6 w-px bg-gray-200"></div>
+                <button onclick="handleBulkAction('whatsapp')"
+                    class="flex items-center gap-2 text-sm font-bold text-green-600 hover:text-green-700">
+                    <i data-lucide="message-circle" style="width:18px;height:18px"></i> Bulk WhatsApp
+                </button>
+                <button onclick="handleBulkAction('sms')"
+                    class="flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700">
+                    <i data-lucide="smartphone" style="width:18px;height:18px"></i> Bulk SMS
+                </button>
+                <div class="h-6 w-px bg-gray-200"></div>
+                <button onclick="goToBulkMessenger()"
+                    class="flex items-center gap-2 text-sm font-bold text-violet-600 hover:text-violet-700">
+                    <i data-lucide="send" style="width:18px;height:18px"></i> Custom Messenger
+                </button>
+                <button onclick="clearSelection()"
+                    class="text-xs font-bold text-gray-400 hover:text-gray-600 cursor-pointer">Cancel</button>
+            </div>
+
+                    </div>
+    </main>
+
+    <!-- Add Customer Modal -->
+    <div
+        class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-slate-900/40 backdrop-blur-sm"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-2xl mx-auto rounded-2xl shadow-2xl z-50 overflow-y-auto"
+            style="max-height:90vh">
+            <div class="modal-content py-6 text-left px-8">
+                <div
+                    style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid #ede9fe;margin-bottom:20px">
+                    <p
+                        style="font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:700;color:#1e1b4b;display:flex;align-items:center;gap:8px">
+                        <i data-lucide="user-plus" style="width:20px;height:20px;color:#2563eb"></i>
+                        Add New Customer
+                    </p>
+                    <div class="modal-close cursor-pointer z-50" onclick="toggleModal()"
+                        style="color:#9ca3af;padding:6px;border-radius:8px;transition:all .2s">
+                        <i data-lucide="x" style="width:22px;height:22px"></i>
+                    </div>
+                </div>
+
+                <form id="addCustomerForm" class="space-y-5">
+                    <!-- Banking Profile Lookup & Auto-Fill -->
+                    <div id="customerLookupSection" style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 14px;position:relative">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+                            <label class="form-label" style="margin:0;display:flex;align-items:center;gap:6px;color:#4c1d95;font-size:.78rem">
+                                <i data-lucide="user-check" style="width:14px;height:14px;color:#2563eb"></i>
+                                Existing Customer Profile (දැනටමත් සිටින සාමාජිකයෙකුද?)
+                            </label>
+                            <span style="font-size:.7rem;color:#64748b">Auto-fills Name, Address, Phone &amp; Map</span>
+                        </div>
+                        <div style="position:relative">
+                            <input type="text" id="existingCustomerLookup" autocomplete="off"
+                                placeholder="Search by Member ID, Name, or Phone to auto-fill..."
+                                class="form-input" style="background:#fff;padding-left:34px;font-size:.83rem">
+                            <i data-lucide="search" style="width:15px;height:15px;color:#94a3b8;position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none"></i>
+                        </div>
+                        <div id="existingCustomerResults" style="display:none;position:absolute;left:14px;right:14px;top:78px;background:#fff;border:1.5px solid #c4b5fd;border-radius:10px;box-shadow:0 10px 25px rgba(15,23,42,.12);max-height:210px;overflow-y:auto;z-index:60"></div>
+                        <div id="existingProfileBanner" style="display:none;margin-top:10px;background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:10px;padding:10px 12px;align-items:center;justify-content:space-between;gap:10px">
+                            <div style="min-width:0">
+                                <div style="display:flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;color:#4c1d95">
+                                    <i data-lucide="check-circle-2" style="width:15px;height:15px;color:#2563eb;flex-shrink:0"></i>
+                                    <span id="linkedProfileTitle">Profile Linked</span>
+                                    <span id="linkedProfileLoansBadge" style="background:#2563eb;color:#fff;font-size:.68rem;padding:1px 7px;border-radius:999px;font-weight:600"></span>
+                                </div>
+                                <div id="linkedProfileSub" style="font-size:.74rem;color:#5b21b6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+                            </div>
+                            <button type="button" onclick="clearLinkedProfile(true)" style="background:#fff;border:1px solid #ddd6fe;color:#6d28d9;border-radius:8px;padding:4px 10px;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap">
+                                Clear / New
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label">Account Number (Member ID) <span style="color:#ef4444">*</span></label>
+                            <input type="text" id="accNo" required class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Loan Account Number</label>
+                            <input type="text" id="loanAccNo" placeholder="e.g. 01-3030103-00022" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Customer Name <span style="color:#ef4444">*</span></label>
+                            <input type="text" id="custName" required class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Customer Address</label>
+                            <input type="text" id="custAddress" placeholder="Customer Address" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Loan Granted Date <span style="color:#ef4444">*</span></label>
+                            <input type="date" id="loanDate" required class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Loan Amount (LKR) <span style="color:#ef4444">*</span></label>
+                            <input type="number" id="loanAmount" required class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Interest Rate (%) <span style="color:#ef4444">*</span></label>
+                            <input type="number" step="0.01" id="interestRate" required class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Loan Category</label>
+                            <select id="loanCategory" class="form-select">
+                                <option>Festival Loan</option>
+                                <option>Athwela Team Loan</option>
+                                <option>Equipment Loan</option>
+                                <option>Long Term Loan</option>
+                                <option>Advanced Loan</option>
+                                <option>Suhuru Farm Loan</option>
+                                <option>Business Loan</option>
+                                <option>Sap Loan</option>
+                                <option>Athamaru Loan</option>
+                                <option>General Loan</option>
+                                <option>Swashakthi Loan 02</option>
+                                <option>Swashakthi Loan 01</option>
+                                <option>Instant Loan</option>
+                                <option>Usawigatha Loan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Initial Status</label>
+                            <select id="initialStatus" class="form-select">
+                                <option value="Normal">Normal</option>
+                                <option value="High Risk">High Risk</option>
+                                <option value="Legal Action - Cooperative Commissioner">Legal Action - Cooperative
+                                    Commissioner</option>
+                                <option value="Legal Action - Courts">Legal Action - Courts</option>
+                                <option value="Loan Closed">Loan Closed</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" id="phoneNumber" placeholder="e.g. 077 123 4567" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Guarantor 1 (Name &amp; ID)</label>
+                            <input type="text" id="guarantor1" placeholder="e.g. Nimal" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Guarantor 1 Phone</label>
+                            <input type="tel" id="guarantor1Phone" placeholder="e.g. 077 123 4567" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Guarantor 1 Address</label>
+                            <input type="text" id="guarantor1Address" placeholder="Guarantor 1 Address" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Guarantor 2 (Name &amp; ID)</label>
+                            <input type="text" id="guarantor2" placeholder="e.g. Kamal" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Guarantor 2 Phone</label>
+                            <input type="tel" id="guarantor2Phone" placeholder="e.g. 078 123 4567" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Guarantor 2 Address</label>
+                            <input type="text" id="guarantor2Address" placeholder="Guarantor 2 Address" class="form-input">
+                        </div>
+                        <div class="grid grid-cols-1" style="grid-column:1/-1">
+                            <label class="form-label"><i data-lucide="map-pin" style="width:13px;height:13px;display:inline;vertical-align:middle;color:#2563eb"></i> Location Link / Coordinates on Map</label>
+                            <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+                                <input type="url" id="addMapLink" class="form-input" placeholder="Google Maps link or pinned location..." style="flex:1">
+                                <button type="button" onclick="openFormMapPicker('addMapLink', 'custAddress')" style="height:40px;padding:0 14px;background:#f0fdf4;color:#15803d;border:1.5px solid #86efac;border-radius:10px;cursor:pointer;font-weight:800;font-size:.8rem;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all .2s" onmouseover="this.style.background='#dcfce7'" onmouseout="this.style.background='#f0fdf4'">
+                                    <i data-lucide="map" style="width:16px;height:16px"></i> Mark on Map
+                                </button>
+                                <button type="button" onclick="getGpsLocation('addMapLink')" style="height:40px;padding:0 12px;background:#ede9fe;color:#2563eb;border:1.5px solid #c4b5fd;border-radius:10px;cursor:pointer;font-weight:700;font-size:.8rem;display:flex;align-items:center;gap:6px;white-space:nowrap" title="Get current GPS location">
+                                    <i data-lucide="crosshair" style="width:15px;height:15px"></i> GPS
+                                </button>
+                                <button type="button" onclick="openMapLink('addMapLink')" style="height:40px;padding:0 12px;background:#f8fafc;color:#475569;border:1.5px solid #e2e8f0;border-radius:10px;cursor:pointer;font-weight:700;font-size:.8rem;display:flex;align-items:center;gap:6px;white-space:nowrap" title="Preview in Google Maps">
+                                    <i data-lucide="external-link" style="width:15px;height:15px"></i> Open
+                                </button>
+                            </div>
+                            <div style="font-size:.72rem;color:#6b7280;margin-top:5px">Click <strong>Mark on Map</strong> to visually search & pin customer house location on the interactive map.</div>
+                        </div>
+                    </div>
+
+                    <div
+                        style="display:flex;justify-content:flex-end;gap:10px;padding-top:16px;border-top:1px solid #ede9fe">
+                        <button type="button" onclick="toggleModal()" class="btn btn-ghost">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i data-lucide="save"></i> Save Customer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+        <script>
+            lucide.createIcons({ root: document.querySelector('.main-content') || document.body });
+
+            const overlay = document.querySelector('.modal-overlay');
+            if (overlay) overlay.addEventListener('click', toggleModal);
+
+            function toggleModal() {
+                const body = document.querySelector('body');
+                const modal = document.querySelector('.modal');
+                if (!modal) return;
+                modal.classList.toggle('opacity-0');
+                modal.classList.toggle('pointer-events-none');
+                body.classList.toggle('modal-active');
+                if (modal.classList.contains('opacity-0')) {
+                    const form = document.getElementById('addCustomerForm');
+                    if (form) form.reset();
+                    if (typeof clearLinkedProfile === 'function') clearLinkedProfile(false);
+                } else {
+                    if (typeof lucide !== 'undefined') lucide.createIcons({ root: modal });
+                }
+            }
+
+            // ── Banking-style Existing Customer Profile Lookup & Auto-Fill ──
+            let _linkedProfileAccNo = null;
+            const _profileFieldIds = ['accNo', 'custName', 'custAddress', 'phoneNumber', 'addMapLink'];
+
+            function _getUniqueMemberProfiles(customers) {
+                const map = new Map();
+                (customers || []).forEach(c => {
+                    const key = (c.accountNo || '').toString().trim().toLowerCase();
+                    if (!key) return;
+                    if (!map.has(key)) {
+                        map.set(key, {
+                            accountNo: (c.accountNo || '').toString().trim(),
+                            name: c.name || '',
+                            address: c.address || '',
+                            phone: c.phone || '',
+                            mapLink: c.mapLink || '',
+                            loanCount: 1
+                        });
+                    } else {
+                        const existing = map.get(key);
+                        existing.loanCount += 1;
+                        if (!existing.address && c.address) existing.address = c.address;
+                        if (!existing.phone && c.phone) existing.phone = c.phone;
+                        if (!existing.mapLink && c.mapLink) existing.mapLink = c.mapLink;
+                    }
+                });
+                return Array.from(map.values());
+            }
+
+            window.linkExistingCustomerProfile = function(profile, focusLoanAcc = true) {
+                if (!profile) return;
+                _linkedProfileAccNo = profile.accountNo;
+                document.getElementById('accNo').value = profile.accountNo || '';
+                document.getElementById('custName').value = profile.name || '';
+                document.getElementById('custAddress').value = profile.address || '';
+                document.getElementById('phoneNumber').value = profile.phone || '';
+                document.getElementById('addMapLink').value = profile.mapLink || '';
+
+                _profileFieldIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && el.value) {
+                        el.style.backgroundColor = '#f5f3ff';
+                        el.style.borderColor = '#a78bfa';
+                    }
+                });
+
+                const banner = document.getElementById('existingProfileBanner');
+                const titleEl = document.getElementById('linkedProfileTitle');
+                const badgeEl = document.getElementById('linkedProfileLoansBadge');
+                const subEl = document.getElementById('linkedProfileSub');
+                if (banner && titleEl && badgeEl && subEl) {
+                    titleEl.textContent = `${profile.name} (${profile.accountNo})`;
+                    badgeEl.textContent = `${profile.loanCount} existing loan${profile.loanCount > 1 ? 's' : ''}`;
+                    subEl.textContent = [profile.phone || 'No Phone', profile.address || 'No Address'].join(' • ');
+                    banner.style.display = 'flex';
+                }
+
+                const resultsEl = document.getElementById('existingCustomerResults');
+                if (resultsEl) resultsEl.style.display = 'none';
+                const lookupEl = document.getElementById('existingCustomerLookup');
+                if (lookupEl) lookupEl.value = '';
+
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: banner });
+                if (focusLoanAcc) {
+                    const loanAccEl = document.getElementById('loanAccNo');
+                    if (loanAccEl) loanAccEl.focus();
+                }
+            };
+
+            window.clearLinkedProfile = function(clearFields = false) {
+                _linkedProfileAccNo = null;
+                _profileFieldIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.style.backgroundColor = '';
+                        el.style.borderColor = '';
+                        if (clearFields) el.value = '';
+                    }
+                });
+                const banner = document.getElementById('existingProfileBanner');
+                if (banner) banner.style.display = 'none';
+                const resultsEl = document.getElementById('existingCustomerResults');
+                if (resultsEl) resultsEl.style.display = 'none';
+                const lookupEl = document.getElementById('existingCustomerLookup');
+                if (lookupEl) lookupEl.value = '';
+            };
+
+            const lookupInput = document.getElementById('existingCustomerLookup');
+            const resultsBox = document.getElementById('existingCustomerResults');
+            if (lookupInput && resultsBox) {
+                lookupInput.addEventListener('input', async () => {
+                    const q = lookupInput.value.trim().toLowerCase();
+                    if (!q) {
+                        resultsBox.style.display = 'none';
+                        resultsBox.innerHTML = '';
+                        return;
+                    }
+                    const all = await getAllCustomers();
+                    const profiles = _getUniqueMemberProfiles(all).filter(p =>
+                        p.accountNo.toLowerCase().includes(q) ||
+                        p.name.toLowerCase().includes(q) ||
+                        (p.phone && p.phone.toLowerCase().includes(q))
+                    ).slice(0, 8);
+
+                    if (profiles.length === 0) {
+                        resultsBox.innerHTML = `<div style="padding:10px 12px;font-size:.78rem;color:#64748b">No existing member found for "${q}"</div>`;
+                        resultsBox.style.display = 'block';
+                        return;
+                    }
+
+                    resultsBox.innerHTML = profiles.map((p, idx) => `
+                        <div class="lookup-item" data-idx="${idx}" style="padding:9px 12px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:background .15s"
+                            onmouseover="this.style.background='#f5f3ff'" onmouseout="this.style.background='#fff'">
+                            <div style="min-width:0">
+                                <div style="font-size:.82rem;font-weight:700;color:#1e1b4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+                                <div style="font-size:.72rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ID: ${p.accountNo}${p.phone ? ' • ' + p.phone : ''}${p.address ? ' • ' + p.address : ''}</div>
+                            </div>
+                            <span style="background:#ede9fe;color:#6d28d9;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap">${p.loanCount} loan${p.loanCount > 1 ? 's' : ''}</span>
+                        </div>
+                    `).join('');
+                    resultsBox.style.display = 'block';
+
+                    resultsBox.querySelectorAll('.lookup-item').forEach(item => {
+                        item.addEventListener('click', () => {
+                            const prof = profiles[parseInt(item.getAttribute('data-idx'), 10)];
+                            linkExistingCustomerProfile(prof, true);
+                        });
+                    });
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('#customerLookupSection')) {
+                        resultsBox.style.display = 'none';
+                    }
+                });
+            }
+
+            const accNoInput = document.getElementById('accNo');
+            if (accNoInput) {
+                accNoInput.addEventListener('blur', async () => {
+                    const typed = accNoInput.value.trim();
+                    if (!typed || (_linkedProfileAccNo && _linkedProfileAccNo.toLowerCase() === typed.toLowerCase())) return;
+                    const all = await getAllCustomers();
+                    const profiles = _getUniqueMemberProfiles(all);
+                    const match = profiles.find(p => p.accountNo.toLowerCase() === typed.toLowerCase());
+                    if (match) {
+                        linkExistingCustomerProfile(match, false);
+                    }
+                });
+            }
+
+            const addForm = document.getElementById('addCustomerForm');
+            if (addForm) {
+                addForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const customerData = {
+                        accountNo: document.getElementById('accNo').value,
+                        loanAccountNo: document.getElementById('loanAccNo').value.trim() || document.getElementById('accNo').value,
+                        name: document.getElementById('custName').value,
+                        address: document.getElementById('custAddress').value,
+                        loanDate: document.getElementById('loanDate').value,
+                        loanAmount: parseFloat(document.getElementById('loanAmount').value),
+                        interestRate: parseFloat(document.getElementById('interestRate').value),
+                        category: document.getElementById('loanCategory').value,
+                        status: document.getElementById('initialStatus').value,
+                        statusDate: new Date().toISOString().split('T')[0],
+                        guarantor1: document.getElementById('guarantor1').value,
+                        guarantor1Phone: document.getElementById('guarantor1Phone').value.trim(),
+                        guarantor1Address: document.getElementById('guarantor1Address').value,
+                        guarantor2: document.getElementById('guarantor2').value,
+                        guarantor2Phone: document.getElementById('guarantor2Phone').value.trim(),
+                        guarantor2Address: document.getElementById('guarantor2Address').value,
+                        phone: document.getElementById('phoneNumber').value.trim(),
+                        mapLink: document.getElementById('addMapLink').value.trim()
+                    };
+                    const success = await addCustomer(customerData);
+                    if (success) { toggleModal(); const urlParams = new URLSearchParams(window.location.search); const fParam = urlParams.get('filter'); if (fParam && document.getElementById('statusFilter')) document.getElementById('statusFilter').value = fParam; loadTableData(); }
+                    else await lrmsAlert("Failed to add customer.");
+                });
+            }
+
+            async function handleFixDuplicates() {
+                if (typeof fixDuplicateCustomers !== 'function') {
+                    await lrmsAlert("Scanner script not loaded.");
+                    return;
+                }
+                const count = await fixDuplicateCustomers();
+                if (count > 0) {
+                    await lrmsAlert(`Cleaned up ${count} duplicate customer records!<br>Data has been merged into your main customer profiles.`);
+                } else {
+                    await lrmsAlert("No duplicate records found.");
+                }
+            }
+
+            let dashViewMode = 'card';
+
+            window.setDashView = function(mode) {
+                dashViewMode = mode;
+                const btnCard = document.getElementById('btnDashCard');
+                const btnList = document.getElementById('btnDashList');
+                const cardGrid = document.getElementById('dashCardGrid');
+                const tableView = document.getElementById('dashTableView');
+                if (mode === 'card') {
+                    btnCard.style.background = '#fff';
+                    btnCard.style.color = 'var(--primary)';
+                    btnCard.style.boxShadow = '0 1px 4px rgba(0,0,0,.08)';
+                    btnList.style.background = 'transparent';
+                    btnList.style.color = 'var(--text-secondary)';
+                    btnList.style.boxShadow = 'none';
+                    cardGrid.style.display = 'grid';
+                    tableView.style.display = 'none';
+                } else {
+                    btnList.style.background = '#fff';
+                    btnList.style.color = 'var(--primary)';
+                    btnList.style.boxShadow = '0 1px 4px rgba(0,0,0,.08)';
+                    btnCard.style.background = 'transparent';
+                    btnCard.style.color = 'var(--text-secondary)';
+                    btnCard.style.boxShadow = 'none';
+                    cardGrid.style.display = 'none';
+                    tableView.style.display = 'block';
+                }
+                const urlParams = new URLSearchParams(window.location.search); const fParam = urlParams.get('filter'); if (fParam && document.getElementById('statusFilter')) document.getElementById('statusFilter').value = fParam; loadTableData();
+            };
+
+            window.filterAddedToday = function() {
+                const statusSelect = document.getElementById('statusFilter');
+                if (statusSelect) {
+                    statusSelect.value = 'added_today';
+                    const urlParams = new URLSearchParams(window.location.search); const fParam = urlParams.get('filter'); if (fParam && document.getElementById('statusFilter')) document.getElementById('statusFilter').value = fParam; loadTableData();
+                }
+            };
+
+            async function loadTableData() {
+                const customers = await getAllCustomers();
+                const filterQuery = (document.getElementById('searchInput')?.value || '').toLowerCase();
+                const statusF = document.getElementById('statusFilter')?.value || 'all';
+                const categoryF = document.getElementById('categoryFilter')?.value || 'all';
+                const todayStr = new Date().toISOString().split('T')[0];
+                let total = 0, risk = 0, legal = 0, todayCount = 0;
+
+                // Count total added today among all active customers
+                customers.forEach(c => {
+                    if (c.addedDate === todayStr || c.createdDate === todayStr) {
+                        todayCount++;
+                    }
+                });
+
+                const filtered = customers.filter(c => {
+                    const accStr = (c.accountNo || '').toString().toLowerCase();
+                    const nameStr = (c.name || '').toString().toLowerCase();
+                    const matchesSearch = accStr.includes(filterQuery) || nameStr.includes(filterQuery);
+
+                    let matchesStatus = false;
+                    if (statusF === 'all') {
+                        matchesStatus = true;
+                    } else if (statusF === 'added_today') {
+                        matchesStatus = (c.addedDate === todayStr || c.createdDate === todayStr);
+                    } else {
+                        matchesStatus = (c.status || '').toLowerCase().includes(statusF.toLowerCase());
+                    }
+
+                    const matchesCategory = categoryF === 'all' || (c.category || '') === categoryF;
+                    const match = matchesSearch && matchesStatus && matchesCategory;
+                    if (match) { total++; if ((c.status || '').includes('High Risk')) risk++; if ((c.status || '').includes('Legal Action')) legal++; }
+                    return match;
+                });
+
+                const statTotal = document.getElementById('stat-total');
+                const statRisk = document.getElementById('stat-risk');
+                const statLegal = document.getElementById('stat-legal');
+                const statToday = document.getElementById('stat-today');
+                if (statTotal) statTotal.innerText = total;
+                if (statRisk) statRisk.innerText = risk;
+                if (statLegal) statLegal.innerText = legal;
+                if (statToday) statToday.innerText = todayCount;
+
+                if (dashViewMode === 'card') {
+                    renderDashCards(filtered);
+                } else {
+                    renderDashTable(filtered);
+                }
+
+                loadFollowUps();
+                loadNPLWatchlist();
+                lucide.createIcons({ root: document.querySelector('.main-content') || document.body });
+                updateBulkSelection();
+            }
+
+            function escapeHTML(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function renderDashCards(filtered) {
+                const grid = document.getElementById('dashCardGrid');
+                if (!grid) return;
+                if (filtered.length === 0) {
+                    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#9ca3af;padding:40px;font-style:italic">No customers found.</div>`;
+                    return;
+                }
+                const todayStr = new Date().toISOString().split('T')[0];
+                grid.innerHTML = filtered.map((c, idx) => {
+                    let badgeClass = 'badge badge-normal';
+                    let arrColor = '#6b7280';
+                    const st = c.status || 'Normal';
+                    if (st.includes('High Risk'))    { badgeClass = 'badge badge-risk';   arrColor = '#d97706'; }
+                    if (st.includes('Legal Action')) { badgeClass = 'badge badge-legal';  arrColor = '#dc2626'; }
+                    if (st === 'Loan Closed')         badgeClass = 'badge badge-closed';
+
+                    // Clean and concise badge label so it never squishes the customer name
+                    let badgeLabel = st;
+                    if (st.includes('Legal Action')) {
+                        if (st.toLowerCase().includes('commissioner')) badgeLabel = 'Legal - Coop';
+                        else if (st.toLowerCase().includes('court')) badgeLabel = 'Legal - Court';
+                        else badgeLabel = 'Legal Action';
+                    }
+
+                    const amt   = 'LKR ' + (c.loanAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const arr   = parseFloat(c.arrearsInstallments) || 0;
+                    const mapsUrl = c.mapLink
+                        ? c.mapLink
+                        : c.address
+                            ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}`
+                            : 'https://maps.google.com';
+                    const cleanPhone = (c.phone || '').replace(/[^0-9]/g, '');
+                    const waUrl = cleanPhone ? `https://wa.me/94${cleanPhone.slice(-9)}` : '#';
+                    const isAddedToday= (c.addedDate === todayStr || c.createdDate === todayStr);
+                    const headerBg    = isAddedToday ? '#f0fdf4' : '#f8fafc';
+                    const leftBorder  = isAddedToday ? 'border-left:4px solid #10b981;' : '';
+                    const todayBadge  = isAddedToday ? `<span class="badge badge-new" style="font-size:.6rem;padding:2px 7px;white-space:nowrap">NEW TODAY</span>` : '';
+
+                    // Clean name (strip any trailing account numbers accidentally embedded)
+                    let cleanName = (c.name || '').replace(/\b\d{8,10}\b/g, '').trim();
+                    const nameDisplay = escapeHTML(cleanName || 'Customer #' + (c.accountNo || idx + 1));
+                    const accDisplay  = escapeHTML(c.accountNo || '');
+                    const stDisplay   = escapeHTML(badgeLabel);
+                    const fullSt      = escapeHTML(st);
+                    const catDisplay  = escapeHTML(c.category || '—');
+                    const phoneDisplay= escapeHTML(c.phone || '—');
+                    const arrDisplay  = escapeHTML(arr > 0 ? `${arr} Installments` : 'None');
+                    const amtDisplay  = escapeHTML(amt);
+                    const safeId      = encodeURIComponent(c.id || '');
+                    const safeAcc     = encodeURIComponent(c.accountNo || '');
+                    const jsAcc       = (c.accountNo || '').replace(/'/g, "\\'");
+
+                    const callBtn = c.phone
+                        ? `<a href="tel:${escapeHTML(c.phone)}" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:.72rem;font-weight:700;color:#475569;text-decoration:none" onclick="event.stopPropagation()"><i data-lucide='phone-call' style='width:11px;height:11px'></i>Call</a>` : '';
+                    const waBtn = cleanPhone
+                        ? `<a href="${waUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:.72rem;font-weight:700;color:#475569;text-decoration:none" onclick="event.stopPropagation()"><i data-lucide='message-square' style='width:11px;height:11px'></i>WA</a>` : '';
+                    const locBtn = `<a href="${mapsUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:${c.mapLink?'#fef2f2':'#f8fafc'};border:1px solid ${c.mapLink?'#fca5a5':'#e2e8f0'};border-radius:8px;font-size:.72rem;font-weight:700;color:${c.mapLink?'#dc2626':'#475569'};text-decoration:none" onclick="event.stopPropagation()"><i data-lucide='map-pin' style='width:11px;height:11px'></i>Locate</a>`;
+                    const delBtn = `<button onclick="handleDeleteLocal(event,'${jsAcc}')" style="margin-left:auto;padding:5px 8px;border-radius:8px;color:#ef4444;background:#fee2e2;border:none;cursor:pointer"><i data-lucide='trash-2' style='width:12px;height:12px'></i></button>`;
+                    const viewBtn= `<button onclick="window.navigate('customer-detail.html?id=${safeId}')" style="padding:5px 8px;border-radius:8px;color:#2563eb;background:#f5f3ff;border:none;cursor:pointer" onclick="event.stopPropagation()"><i data-lucide='arrow-right' style='width:12px;height:12px'></i></button>`;
+
+                    return `<div style="background:#fff;border:1px solid #e2e8f0;${leftBorder}border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.04);display:flex;flex-direction:column;overflow:hidden;cursor:pointer;min-width:0;width:100%;box-sizing:border-box"
+                         onmouseover="this.style.boxShadow='0 8px 24px rgba(79,70,229,.1)';this.style.transform='translateY(-2px)';this.style.borderColor='#a5b4fc'"
+                         onmouseout="this.style.boxShadow='0 1px 3px rgba(15,23,42,.04)';this.style.transform='';this.style.borderColor='#e2e8f0'"
+                         onclick="window.navigate('customer-detail.html?id=${safeId}&accountNo=${safeAcc}')">
+                        <!-- Card Header -->
+                        <div style="padding:13px 16px;background:${headerBg};border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0">
+                            <div style="min-width:120px;flex:1;overflow:hidden">
+                                <div style="font-weight:800;font-size:.9rem;color:#0f172a;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word" title="${nameDisplay}">${nameDisplay}</div>
+                                <div style="font-size:.72rem;font-weight:700;color:#94a3b8;margin-top:2px;letter-spacing:.02em">${accDisplay}</div>
+                            </div>
+                            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
+                                <span class="${badgeClass}" style="font-size:.65rem;white-space:nowrap;max-width:115px;overflow:hidden;text-overflow:ellipsis" title="${fullSt}">${stDisplay}</span>
+                                ${todayBadge}
+                            </div>
+                        </div>
+                        <!-- Card Body -->
+                        <div style="padding:12px 16px;flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;min-width:0">
+                                <div style="min-width:0">
+                                    <div style="font-size:.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">LOAN AMOUNT</div>
+                                    <div style="font-size:.84rem;font-weight:700;color:#0f172a;line-height:1.2">${amtDisplay}</div>
+                                </div>
+                                <div style="min-width:0">
+                                    <div style="font-size:.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">ARREARS</div>
+                                    <div style="font-size:.84rem;font-weight:800;color:${arrColor};line-height:1.2">${arrDisplay}</div>
+                                </div>
+                                <div style="min-width:0">
+                                    <div style="font-size:.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">CATEGORY</div>
+                                    <div style="font-size:.76rem;font-weight:600;color:#4f46e5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${catDisplay}">${catDisplay}</div>
+                                </div>
+                                <div style="min-width:0">
+                                    <div style="font-size:.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">PHONE</div>
+                                    <div style="font-size:.76rem;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${phoneDisplay}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card Footer Actions -->
+                        <div style="padding:9px 16px 12px;display:flex;align-items:center;gap:5px;border-top:1px solid #f1f5f9;flex-wrap:nowrap;min-width:0;overflow:hidden" onclick="event.stopPropagation()">
+                            ${callBtn}${waBtn}${locBtn}${delBtn}${viewBtn}
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            function renderDashTable(filtered) {
+                const tbody = document.getElementById('customerTableBody');
+                if (!tbody) return;
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:#9ca3af">No records found.</td></tr>`;
+                    return;
+                }
+                const todayStr = new Date().toISOString().split('T')[0];
+                tbody.innerHTML = '';
+                filtered.forEach((c, idx) => {
+                    let badgeClass = 'badge badge-normal';
+                    if (c.status.includes('High Risk')) badgeClass = 'badge badge-risk';
+                    if (c.status.includes('Legal Action')) badgeClass = 'badge badge-legal';
+                    if (c.status === 'Loan Closed') badgeClass = 'badge badge-closed';
+                    const amt = 'LKR ' + (c.loanAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const isAddedToday = (c.addedDate === todayStr || c.createdDate === todayStr);
+
+                    const tr = document.createElement('tr');
+                    tr.style.cursor = 'pointer';
+                    if (isAddedToday) {
+                        tr.style.background = '#f0fdf4';
+                    }
+                    tr.onclick = () => window.navigate(`customer-detail.html?id=${encodeURIComponent(c.id)}`);
+                    tr.innerHTML = `
+                        <td style="text-align:center" onclick="event.stopPropagation()">
+                            <input type="checkbox" class="customer-check" data-account="${escapeHTML(c.accountNo)}" onchange="updateBulkSelection()">
+                        </td>
+                        <td style="text-align:center;color:#9ca3af;font-size:0.8rem">${idx + 1}</td>
+                        <td style="font-weight:700;color:#1e1b4b">${escapeHTML(c.accountNo)}</td>
+                        <td style="font-weight:500">
+                            ${escapeHTML(c.name)}
+                            ${isAddedToday ? `<span class="badge badge-new" style="font-size:0.65rem;padding:2px 7px;margin-left:6px">✨ NEW TODAY</span>` : ''}
+                        </td>
+                        <td>
+                            <div style="font-weight:600;color:#1e1b4b">${escapeHTML(amt)}</div>
+                            <div style="font-size:0.75rem;color:#6b7280">${escapeHTML(c.category)} &bull; ${escapeHTML(c.interestRate)}% Int.</div>
+                        </td>
+                        <td><span class="${badgeClass}">${escapeHTML(c.status)}</span></td>
+                        <td style="text-align:right">
+                            <button onclick="handleDeleteLocal(event, '${(c.accountNo || '').replace(/'/g, "\\'")}')" style="padding:6px 8px;border-radius:8px;color:#ef4444;background:#fee2e2;border:none;cursor:pointer;transition:all .2s;margin-right:4px" title="Delete"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button>
+                            <button onclick="window.navigate('customer-detail.html?id=${encodeURIComponent(c.id)}')" style="padding:6px 8px;border-radius:8px;color:#2563eb;background:#f5f3ff;border:none;cursor:pointer;transition:all .2s" title="View"><i data-lucide="arrow-right" style="width:15px;height:15px"></i></button>
+                        </td>`;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // ── GPS & Map Helper Functions ────────────────────────
+            window.getGpsLocation = function(inputId) {
+                const btn = event.currentTarget;
+                const origHTML = btn.innerHTML;
+                btn.innerHTML = '⏳ Getting...';
+                btn.disabled = true;
+
+                if (!navigator.geolocation) {
+                    lrmsAlert('Geolocation is not supported by this browser.');
+                    btn.innerHTML = origHTML; btn.disabled = false; return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const lat = pos.coords.latitude.toFixed(6);
+                        const lng = pos.coords.longitude.toFixed(6);
+                        const mapsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+                        const input = document.getElementById(inputId);
+                        if (input) {
+                            input.value = mapsLink;
+                            input.style.borderColor = '#22c55e';
+                            setTimeout(() => { input.style.borderColor = ''; }, 2500);
+                        }
+                        btn.innerHTML = origHTML; btn.disabled = false;
+                        if (typeof lucide !== 'undefined') lucide.createIcons({ root: btn.parentElement });
+                    },
+                    () => {
+                        lrmsAlert('Could not get location. Please allow location access in your browser and try again.');
+                        btn.innerHTML = origHTML; btn.disabled = false;
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+            };
+
+            window.openMapLink = function(inputId) {
+                const input = document.getElementById(inputId);
+                if (!input || !input.value.trim()) {
+                    lrmsAlert('Please paste a Google Maps link or click GPS first.');
+                    return;
+                }
+                window.open(input.value.trim(), '_blank');
+            };
+            // ─────────────────────────────────────────────────────
+
+            // ---- Bulk Actions ----
+            function updateBulkSelection() {
+                const checks = document.querySelectorAll('.customer-check:checked');
+                const bar = document.getElementById('bulkActionBar');
+                const countText = document.getElementById('bulkCountText');
+                if (!bar || !countText) return;
+
+                if (checks.length > 0) {
+                    bar.classList.remove('hidden');
+                    bar.classList.add('flex');
+                    countText.innerText = `${checks.length} selected`;
+                } else {
+                    bar.classList.add('hidden');
+                    bar.classList.remove('flex');
+                }
+            }
+
+            function goToBulkMessenger() {
+                const checks = document.querySelectorAll('.customer-check:checked');
+                const accounts = Array.from(checks).map(c => c.getAttribute('data-account'));
+                if (accounts.length > 0) {
+                    localStorage.setItem('selected_bulk_accounts', JSON.stringify(accounts));
+                } else {
+                    localStorage.removeItem('selected_bulk_accounts');
+                }
+                window.navigate('bulk-messenger.html');
+            }
+
+            async function handleDeleteLocal(event, accountNo) {
+                event.stopPropagation();
+                if (await lrmsConfirm("Are you sure you want to delete this customer? This will move them to the Recycle Bin.")) {
+                    const success = await deleteCustomer(accountNo);
+                    if (success) {
+                        const urlParams = new URLSearchParams(window.location.search); const fParam = urlParams.get('filter'); if (fParam && document.getElementById('statusFilter')) document.getElementById('statusFilter').value = fParam; loadTableData();
+                    } else {
+                        await lrmsAlert("Failed to delete customer.");
+                    }
+                }
+            }
+
+            async function handleBulkAction(type) {
+                const checks = document.querySelectorAll('.customer-check:checked');
+                const accounts = Array.from(checks).map(c => c.getAttribute('data-account'));
+                const customers = await getAllCustomers();
+                const selected = customers.filter(c => accounts.includes(c.accountNo));
+
+                if (selected.length === 0) return;
+                const template = document.getElementById('bulkTemplate').value;
+
+                if (await lrmsConfirm(`Send bulk ${type.toUpperCase()} messages to ${selected.length} customers?`)) {
+                    for (const c of selected) {
+                        if (!c.phone) continue;
+                        const cleanPhone = c.phone.replace(/\D/g, '');
+                        const bankContact = "0372260658";
+
+                        let messageText = "";
+                        if (type === 'whatsapp') {
+                            if (template === 'legal') {
+                                messageText = `*Final Legal Notice (අවසාන නීතිමය නිවේදනය)*\n\nDear ${c.name},\nThis is a final warning regarding your significantly overdue loan account *${c.accountNo}*. Despite previous reminders, you have failed to settle the outstanding amount. Please be advised that if payment is not received within two days, we will have to initiate formal legal action through the Cooperative Commissioner without further notice. This may result in additional costs and legal complications for you.\n\nImmediate contact is required: ${bankContact} Galapitiyagama Sanasa Bank.`;
+                            } else {
+                                messageText = `*Loan Recovery Reminder (ණය අයකර ගැනීමේ සිහිපත් කිරීම)*\n\nDear ${c.name},\nThis is a friendly reminder regarding your loan account *${c.accountNo}* at Galapitiyagama Sanasa Bank.\n\nFor more information, contact us: ${bankContact}\n\nThank you.`;
+                            }
+                            const message = encodeURIComponent(messageText);
+                            window.open(`https://wa.me/${cleanPhone.startsWith('0') ? '94' + cleanPhone.substring(1) : cleanPhone}?text=${message}`, '_blank');
+                        } else {
+                            if (template === 'legal') {
+                                messageText = `FINAL WARNING (අවසාන නීතිමය නිවේදනය): Dear ${c.name}, Your loan ${c.accountNo} is overdue. If not settled in 2 days, legal action will be taken through Cooperative Commissioner. Call: ${bankContact}`;
+                            } else {
+                                messageText = `Loan Recovery Reminder (ණය අයකර ගැනීමේ සිහිපත් කිරීම): Dear ${c.name}, Reminder for loan ${c.accountNo}. Please settle overdue payments soon. Call: ${bankContact} GSCS Bank.`;
+                            }
+                            const message = encodeURIComponent(messageText);
+                            const separator = (navigator.userAgent.match(/iPhone/i) || navigator.userAgent.match(/iPod/i)) ? '&' : '?';
+                            window.open(`sms:${cleanPhone}${separator}body=${message}`, '_blank');
+                        }
+                        await new Promise(r => setTimeout(r, 600));
+                    }
+                }
+            }
+
+            async function loadFollowUps() {
+                const pending = await getPendingFollowUps();
+                const container = document.getElementById('followUpContainer');
+                const countEl = document.getElementById('followUpCount');
+                if (countEl) countEl.innerText = `${pending.length} Due`;
+
+                if (!container) return;
+                if (pending.length === 0) {
+                    container.innerHTML = `<div style="color:#9ca3af;font-size:0.875rem;text-align:center;padding:16px;font-style:italic">No follow-ups due today or prior.</div>`;
+                    return;
+                }
+                container.innerHTML = '';
+                pending.sort((a, b) => new Date(a.followUpDate) - new Date(b.followUpDate));
+
+                for (const action of pending) {
+                    const customer = (action.customerId && typeof getCustomerById === 'function') ? await getCustomerById(action.customerId) : await getCustomerByAccountNo(action.customerAccountNo);
+                    const custName = customer ? customer.name : 'Unknown';
+                    const followDateObj = new Date(action.followUpDate);
+                    const isPast = followDateObj < new Date(new Date().setHours(0, 0, 0, 0));
+                    const chipStyle = isPast
+                        ? 'background:#fff1f2;color:#be123c;border:1px solid #fecdd3'
+                        : 'background:#fffbeb;color:#b45309;border:1px solid #fde68a';
+                    const chipText = isPast ? '? Overdue: ' + action.followUpDate : '? Due Today: ' + action.followUpDate;
+                    const cardClass = isPast ? 'followup-card overdue' : 'followup-card today';
+
+                    const el = document.createElement('div');
+                    el.className = cardClass;
+                    el.onclick = () => window.navigate(action.customerId ? `customer-detail.html?id=${action.customerId}&accountNo=${action.customerAccountNo}` : `customer-detail.html?accountNo=${action.customerAccountNo}`);
+                    el.innerHTML = `
+                        <div style="background:#ede9fe;border-radius:10px;padding:10px;color:#2563eb;flex-shrink:0">
+                            <i data-lucide="calendar-clock" style="width:20px;height:20px"></i>
+                        </div>
+                        <div style="flex:1">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+                                <h4 style="font-weight:700;font-size:0.875rem;color:#1e1b4b">${custName} <span style="color:#9ca3af;font-weight:500">(${action.customerAccountNo})</span></h4>
+                                <span style="font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:999px;${chipStyle}">${chipText}</span>
+                            </div>
+                            <p style="font-size:0.8rem;color:#6b7280"><span style="font-weight:600;color:#1e1b4b">Type:</span> ${action.actionType}</p>
+                            ${action.response ? `<p style="font-size:0.8rem;color:#6b7280;font-style:italic">"${action.response}"</p>` : ''}
+                        </div>
+                        <button onclick="dismissFollowUp(event,${action.id})" title="Dismiss"
+                            style="background:none;border:none;cursor:pointer;color:#d1d5db;padding:6px;border-radius:8px;transition:all .2s;flex-shrink:0"
+                            onmouseover="this.style.color='#e11d48';this.style.background='#fff1f2'"
+                            onmouseout="this.style.color='#d1d5db';this.style.background='none'">
+                            <i data-lucide="check-circle" style="width:20px;height:20px"></i>
+                        </button>`;
+                    container.appendChild(el);
+                }
+                lucide.createIcons({ root: document.querySelector('.main-content') || document.body });
+            }
+
+            async function dismissFollowUp(event, actionId) {
+                event.stopPropagation();
+                if (await lrmsConfirm("Dismiss this reminder?")) {
+                    const success = await clearFollowUp(actionId);
+                    if (success) loadFollowUps();
+                    else await lrmsAlert("Failed to dismiss.");
+                }
+            }
+
+            async function loadNPLWatchlist() {
+                const customers = await getAllCustomers();
+                const container = document.getElementById('nplWatchlistBody');
+                const countEl = document.getElementById('nplWatchCount');
+                if (!container) return;
+
+                const highRiskList = [];
+                for (const c of customers) {
+                    if (c.isDeleted || c.status === 'Loan Closed') continue;
+                    const actions = await getActionsForCustomer(c.accountNo);
+                    const risk = await calculateNPLRiskScore(c, actions);
+                    if (risk.score >= 40) {
+                        highRiskList.push({ customer: c, risk });
+                    }
+                }
+
+                highRiskList.sort((a, b) => b.risk.score - a.risk.score);
+                if (countEl) countEl.innerText = `${highRiskList.length} Accounts`;
+
+                if (highRiskList.length === 0) {
+                    container.innerHTML = `<div style="padding:20px; text-align:center; color:#10b981; font-weight:700; font-size:0.85rem">✅ කල්තියා අවදානම් සහිත ගිණුම් නොමැත. (No High NPL Risk Accounts)</div>`;
+                    return;
+                }
+
+                container.innerHTML = highRiskList.map(item => {
+                    const c = item.customer;
+                    const r = item.risk;
+                    const badgesHtml = r.badges.map(b => `<span style="display:inline-block; background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:4px; font-size:0.7rem; font-weight:600; margin-right:4px; margin-top:2px;">${b}</span>`).join('');
+                    return `
+                        <div onclick="window.navigate(c.id ? 'customer-detail.html?id=' + encodeURIComponent(c.id) + '&accountNo=' + encodeURIComponent(c.accountNo) : 'customer-detail.html?accountNo=' + encodeURIComponent(c.accountNo))" style="padding:10px 16px; border-bottom:1px solid #f3f4f6; cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:background 0.2s;" onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background='transparent'">
+                            <div>
+                                <div style="font-weight:700; font-size:0.85rem; color:#1e1b4b">${c.name} <span style="color:#6b7280; font-weight:500">(${c.accountNo})</span></div>
+                                <div style="margin-top:2px">${badgesHtml}</div>
+                            </div>
+                            <div style="text-align:right; flex-shrink:0">
+                                <span style="background:${r.badgeColor}; color:#fff; font-weight:900; font-size:0.78rem; padding:3px 10px; border-radius:99px; display:inline-block">${r.score}% ${r.level}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', () => loadTableData());
+            }
+
+            function updateTime() {
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                const timeStr = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const dateEl = document.getElementById('currentDate');
+                const timeEl = document.getElementById('currentTime');
+                if (dateEl) dateEl.innerText = dateStr;
+                if (timeEl) timeEl.innerText = timeStr;
+            }
+            setInterval(updateTime, 1000);
+
+            // ── Interactive Form Map Picker Functions ──────────────
+            let _formMapTargetInputId = null;
+            let _formMapLeaflet = null;
+            let _formMapMarker = null;
+            let _formMapLatLng = null;
+
+            window.openFormMapPicker = function(inputId, addressId) {
+                _formMapTargetInputId = inputId;
+                _formMapLatLng = null;
+                document.getElementById('mapSelectedAddr').textContent = 'Click anywhere on the map to pin customer location, or search above.';
+                document.getElementById('mapUseBtn').disabled = true;
+                document.getElementById('mapPickerModal').classList.add('open');
+
+                const targetInput = document.getElementById(inputId);
+                const currentVal = targetInput ? targetInput.value.trim() : '';
+                const addressVal = addressId ? (document.getElementById(addressId)?.value.trim() || '') : '';
+
+                if (currentVal) {
+                    const m = currentVal.match(/q=([\d.\-]+),([\d.\-]+)/);
+                    if (m) {
+                        _formMapLatLng = { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+                    }
+                }
+                if (addressVal) {
+                    document.getElementById('mapSearchInput').value = addressVal;
+                }
+
+                setTimeout(() => {
+                    if (!_formMapLeaflet) {
+                        _formMapLeaflet = L.map('mapPickerContainer').setView([7.8731, 80.7718], 8);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '© OpenStreetMap contributors',
+                            maxZoom: 19
+                        }).addTo(_formMapLeaflet);
+
+                        _formMapLeaflet.on('click', function(ev) {
+                            const { lat, lng } = ev.latlng;
+                            _formMapLatLng = { lat, lng };
+                            if (_formMapMarker) _formMapMarker.setLatLng([lat, lng]);
+                            else _formMapMarker = L.marker([lat, lng], { draggable: true }).addTo(_formMapLeaflet);
+                            _formMapMarker.on('dragend', function(de) {
+                                const ll = de.target.getLatLng();
+                                _formMapLatLng = { lat: ll.lat, lng: ll.lng };
+                                fetchFormMapAddr(ll.lat, ll.lng);
+                            });
+                            fetchFormMapAddr(lat, lng);
+                            document.getElementById('mapUseBtn').disabled = false;
+                        });
+                    } else {
+                        _formMapLeaflet.invalidateSize();
+                    }
+
+                    if (_formMapLatLng) {
+                        if (_formMapMarker) _formMapMarker.setLatLng([_formMapLatLng.lat, _formMapLatLng.lng]);
+                        else _formMapMarker = L.marker([_formMapLatLng.lat, _formMapLatLng.lng], { draggable: true }).addTo(_formMapLeaflet);
+                        _formMapLeaflet.setView([_formMapLatLng.lat, _formMapLatLng.lng], 15);
+                        fetchFormMapAddr(_formMapLatLng.lat, _formMapLatLng.lng);
+                        document.getElementById('mapUseBtn').disabled = false;
+                    } else if (addressVal) {
+                        formMapSearch();
+                    }
+                }, 120);
+            };
+
+            window.closeFormMapPicker = function() {
+                document.getElementById('mapPickerModal').classList.remove('open');
+            };
+
+            function fetchFormMapAddr(lat, lng) {
+                document.getElementById('mapSelectedAddr').textContent = `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)} — Loading address...`;
+                fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+                    .then(r => r.json())
+                    .then(d => {
+                        const addr = d.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                        document.getElementById('mapSelectedAddr').textContent = '📍 ' + addr;
+                    }).catch(() => {
+                        document.getElementById('mapSelectedAddr').textContent = `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                    });
+            }
+
+            window.formMapSearch = function() {
+                const q = document.getElementById('mapSearchInput').value.trim();
+                if (!q) return;
+                const btn = document.getElementById('mapSearchBtn');
+                btn.textContent = 'Searching...';
+                btn.disabled = true;
+                fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1`)
+                    .then(r => r.json())
+                    .then(results => {
+                        btn.textContent = 'Search';
+                        btn.disabled = false;
+                        if (!results.length) { lrmsAlert('Location not found. Try searching village or city name.'); return; }
+                        const r = results[0];
+                        const lat = parseFloat(r.lat), lng = parseFloat(r.lon);
+                        _formMapLatLng = { lat, lng };
+                        _formMapLeaflet.setView([lat, lng], 16);
+                        if (_formMapMarker) _formMapMarker.setLatLng([lat, lng]);
+                        else {
+                            _formMapMarker = L.marker([lat, lng], { draggable: true }).addTo(_formMapLeaflet);
+                            _formMapMarker.on('dragend', function(de) {
+                                const ll = de.target.getLatLng();
+                                _formMapLatLng = { lat: ll.lat, lng: ll.lng };
+                                fetchFormMapAddr(ll.lat, ll.lng);
+                            });
+                        }
+                        document.getElementById('mapSelectedAddr').textContent = '📍 ' + r.display_name;
+                        document.getElementById('mapUseBtn').disabled = false;
+                    }).catch(() => {
+                        btn.textContent = 'Search'; btn.disabled = false;
+                        lrmsAlert('Search failed. Please check internet connection.');
+                    });
+            };
+
+            window.useFormMapLocation = function() {
+                if (!_formMapLatLng || !_formMapTargetInputId) return;
+                const { lat, lng } = _formMapLatLng;
+                const mapsLink = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+                const input = document.getElementById(_formMapTargetInputId);
+                if (input) {
+                    input.value = mapsLink;
+                    input.style.borderColor = '#22c55e';
+                    setTimeout(() => { input.style.borderColor = ''; }, 2500);
+                }
+                closeFormMapPicker();
+            };
+            // ────────────────────────────────────────────────────────
+
+            window.initPage = async () => {
+                updateTime();
+                
+                // Wait briefly to ensure DB connection is stable during SPA transition
+                setTimeout(async () => {
+                    const isHealthy = await checkDatabaseHealth();
+                    if (!isHealthy) {
+                        console.warn("DB not ready, retrying...");
+                        setTimeout(window.initPage, 1000);
+                        return;
+                    }
+
+                    // Initialize all dashboard components
+                    if (typeof initDashboardCharts === 'function') {
+                        await initDashboardCharts();
+                    }
+                    
+                    const urlParams = new URLSearchParams(window.location.search); const fParam = urlParams.get('filter'); if (fParam && document.getElementById('statusFilter')) document.getElementById('statusFilter').value = fParam; loadTableData();
+                    loadFollowUps();
+                }, 300);
+            };
+        </script>
+    </main>
+
+    <script src="js/app.js?v=3.18"></script>
+    <script src="js/pdf-scanner.js?v=2.9"></script>
+<input type="file" id="restoreFile" accept=".json" style="display:none" onchange="handleRestore(event)">
+<input type="file" id="pdfUploadInput" accept="application/pdf" style="display:none" onchange="handlePDFUpload(event)">
+
+<!-- PDF Parsing Modal Overlay -->
+<div id="pdfLoadingModal" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-[60]">
+    <div class="modal-overlay absolute w-full h-full bg-slate-900/60 backdrop-blur-sm"></div>
+    <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded-2xl shadow-2xl z-50 text-center p-8">
+        <div style="color:#2563eb; display:flex; justify-content:center; margin-bottom: 20px;">
+            <svg class="animate-spin" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        </div>
+        <h3 style="font-family:'Poppins',sans-serif;font-size:1.25rem;font-weight:700;color:#1e1b4b;margin-bottom:8px">Scanning Loan Report...</h3>
+        <p id="pdfLoadingText" style="color:#6b7280; font-size: 0.9rem;">Please wait while the system extracts data from the PDF document.</p>
+    </div>
+</div>
+
+<!-- Map Picker Modal -->
+<div id="mapPickerModal">
+    <div class="map-picker-box">
+        <div class="map-picker-header">
+            <h3>🗺️ Mark Customer Location on Map</h3>
+            <button type="button" class="btn btn-ghost" onclick="closeFormMapPicker()" style="padding:4px 8px"><i data-lucide="x"></i></button>
+        </div>
+        <div class="map-search-bar">
+            <input type="text" id="mapSearchInput" class="map-search-input" placeholder="Search village, town, address, or landmark..." onkeydown="if(event.key==='Enter') formMapSearch()">
+            <button type="button" id="mapSearchBtn" class="map-search-btn" onclick="formMapSearch()">Search</button>
+        </div>
+        <div id="mapPickerContainer"></div>
+        <div class="map-picker-footer">
+            <div id="mapSelectedAddr">Click anywhere on the map to pin customer location.</div>
+            <div style="display:flex;gap:8px">
+                <button type="button" class="btn btn-ghost" onclick="closeFormMapPicker()">Cancel</button>
+                <button type="button" id="mapUseBtn" class="map-use-btn" onclick="useFormMapLocation()" disabled>
+                    <i data-lucide="check"></i> Confirm Location Pin
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

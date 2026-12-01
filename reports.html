@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -12,7 +12,7 @@
     <script src="js/db.js?v=3.15"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="css/style.css?v=4.2">
+    <link rel="stylesheet" href="css/style.css?v=7.0">
     <style>
         @media print {
             * {
@@ -293,16 +293,17 @@
                     <span class="nav-brand">GSCS Bank</span>
                     <span class="system-name">Loan Recovery System</span>
                     <span class="powered-by">Powered by <span class="power-glow">Iraasoft</span></span>
-                                    <div class="nav-links" id="topNavLinks">
+                </div>
+            </div>
+            <div class="nav-links" id="topNavLinks">
                 <a href="index.html" class="nav-link"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a>
-                <a href="calendar.html" class="nav-link"><i data-lucide="calendar"></i> <span>Calendar</span></a>
+                <a href="customers.html" class="nav-link"><i data-lucide="users"></i> <span>Customers</span></a>
                 <a href="bulk-messenger.html" class="nav-link"><i data-lucide="send"></i> <span>Messenger</span></a>
                 <a href="categories.html" class="nav-link"><i data-lucide="layers"></i> <span>Categories</span></a>
                 <a href="reports.html" class="nav-link active"><i data-lucide="file-bar-chart"></i> <span>Reports</span></a>
                 <a href="monthly-report.html" class="nav-link"><i data-lucide="book-open"></i> <span>Monthly Report</span></a>
                 <a href="letters.html" class="nav-link"><i data-lucide="file-text"></i> <span>Letters</span></a>
                 <a href="field-visit.html" class="nav-link"><i data-lucide="map-pin"></i> <span>Field Visit</span></a>
-                <a href="loan-restructuring.html" class="nav-link"><i data-lucide="refresh-cw"></i> <span>Restructuring</span></a>
                 <a href="reminders.html" class="nav-link"><i data-lucide="bell"></i> <span>Reminders</span></a>
                 <a href="legal-actions.html" class="nav-link"><i data-lucide="scale"></i> <span>Legal Actions</span></a>
                 <a href="closed-loans.html" class="nav-link"><i data-lucide="archive"></i> <span>Closed Loans</span></a>
@@ -365,15 +366,15 @@
                         
                         <!-- Sub-bar: Document Title & Date -->
                         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #000000; padding-top: 4px; margin-top: 4px;">
-                            <span style="font-size: 10pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #000000;">RECOVERY REPORT</span>
+                            <span id="printReportTitle" style="font-size: 10pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #000000;">RECOVERY REPORT</span>
                             <span style="font-size: 8pt; font-weight: 600; color: #000000;">Generated: <span id="printDate"></span></span>
                         </div>
                     </div>
                 </div>
             </div>
             <div style="margin-top: 8pt; display: flex; gap: 20pt; font-size: 8.5pt; border-top: 0.5pt solid #cbd5e1; padding-top: 6pt; font-weight: 600;">
-                <div><span style="text-transform: uppercase; color: #475569;">Status Filter:</span> <span id="printFilterLabel" style="color: #0f172a;"></span></div>
-                <div><span style="text-transform: uppercase; color: #475569;">Target Month:</span> <span id="printMonthLabel" style="color: #0f172a;"></span></div>
+                <div><span id="printMetaLbl1" style="text-transform: uppercase; color: #475569;">Status Filter:</span> <span id="printFilterLabel" style="color: #0f172a;"></span></div>
+                <div><span id="printMetaLbl2" style="text-transform: uppercase; color: #475569;">Target Month:</span> <span id="printMonthLabel" style="color: #0f172a;"></span></div>
             </div>
         </div>
 
@@ -477,50 +478,57 @@
             </div><!-- end card -->
             </div><!-- end tabRecovery -->
 
-            <!-- TAB: Officer Performance Dashboard -->
+            <!-- TAB: Officer Performance / Daily User Activity Log -->
             <div id="tabOfficer" style="display:none">
                 <div class="card no-print" style="margin-bottom:18px">
                     <div class="card-body" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end">
-                        <div style="flex:1; min-width:160px">
-                            <label class="form-label">මාසය (Target Month)</label>
-                            <input type="month" id="perfMonth" class="form-input">
+                        <div style="flex:1; min-width:150px">
+                            <label class="form-label">දින සිට (From Date)</label>
+                            <input type="date" id="perfDateFrom" class="form-input" onchange="loadOfficerPerf()">
                         </div>
-                        <button onclick="loadOfficerPerf()" class="btn btn-primary">
-                            <i data-lucide="bar-chart-2"></i> Load
+                        <div style="flex:1; min-width:150px">
+                            <label class="form-label">දින දක්වා (To Date)</label>
+                            <input type="date" id="perfDateTo" class="form-input" onchange="loadOfficerPerf()">
+                        </div>
+                        <div style="flex:1; min-width:160px">
+                            <label class="form-label">නිලධාරියා (User)</label>
+                            <select id="perfUserFilter" class="form-select" onchange="loadOfficerPerf()">
+                                <option value="all">All Users</option>
+                            </select>
+                        </div>
+                        <button onclick="const t=new Date().toISOString().split('T')[0]; document.getElementById('perfDateFrom').value=t; document.getElementById('perfDateTo').value=t; loadOfficerPerf()" class="btn btn-primary">
+                            <i data-lucide="calendar"></i> Today
                         </button>
-                        <button onclick="document.getElementById('perfMonth').value=''; loadOfficerPerf()" class="btn btn-ghost">
-                            <i data-lucide="refresh-cw" style="width:14px;height:14px"></i> All Time
+                        <button onclick="document.getElementById('perfDateFrom').value=''; document.getElementById('perfDateTo').value=''; document.getElementById('perfUserFilter').value='all'; loadOfficerPerf()" class="btn btn-ghost">
+                            <i data-lucide="refresh-cw" style="width:14px;height:14px"></i> All Dates
+                        </button>
+                        <button onclick="window.print()" class="btn btn-slate">
+                            <i data-lucide="printer"></i> Print Log
                         </button>
                     </div>
                 </div>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:20px;">
-                    <div class="perf-stat" style="border-top:4px solid #7c3aed"><div class="perf-stat-lbl">මුළු ක්‍රියාකාරකම් (Total Actions)</div><div class="perf-stat-val" id="perfStatActions">0</div></div>
-                    <div class="perf-stat" style="border-top:4px solid #3b82f6"><div class="perf-stat-lbl">ක්ෂේත්‍ර චාරිකා (Field Visits)</div><div class="perf-stat-val" id="perfStatVisits">0</div></div>
-                    <div class="perf-stat" style="border-top:4px solid #10b981"><div class="perf-stat-lbl">පොරොන්දු (Promises)</div><div class="perf-stat-val" id="perfStatPromises">0</div></div>
-                    <div class="perf-stat" style="border-top:4px solid #f59e0b"><div class="perf-stat-lbl">එකතු කළ මුදල (Total Amount)</div><div class="perf-stat-val" id="perfStatAmt" style="font-size:1.1rem">0</div></div>
-                </div>
-                <div class="card" style="margin-bottom:18px; padding:20px">
-                    <div style="font-size:0.85rem; font-weight:800; color:#374151; margin-bottom:14px; display:flex; align-items:center; gap:6px"><i data-lucide="bar-chart-2" style="width:16px;height:16px;color:#7c3aed"></i> <span>නිලධාරීන් සැසඳීමේ ප්‍රස්ථාරය (Officer Comparison)</span></div>
-                    <div style="position:relative; height:220px">
-                        <canvas id="officerChart"></canvas>
-                    </div>
-                </div>
+
                 <div class="card" style="padding:0; overflow:hidden">
-                    <table style="width:100%; border-collapse:collapse">
-                        <thead>
-                            <tr style="background:#f8fafc">
-                                <th style="padding:10px 14px; text-align:left; font-size:0.75rem; font-weight:700; text-transform:uppercase; color:#374151">නිලධාරියා (Officer)</th>
-                                <th style="padding:10px 14px; text-align:center; font-size:0.75rem; font-weight:700; color:#374151">ඇමතුම්</th>
-                                <th style="padding:10px 14px; text-align:center; font-size:0.75rem; font-weight:700; color:#374151">ක්ෂේත්‍ර චාරිකා</th>
-                                <th style="padding:10px 14px; text-align:center; font-size:0.75rem; font-weight:700; color:#374151">ලිපි</th>
-                                <th style="padding:10px 14px; text-align:center; font-size:0.75rem; font-weight:700; color:#374151">ඇමතුම්</th>
-                                <th style="padding:10px 14px; text-align:center; font-size:0.75rem; font-weight:700; color:#374151">මුදල (LKR)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="officerTableBody">
-                            <tr><td colspan="6" style="text-align:center; padding:32px; color:#9ca3af; font-style:italic">Load performance data to see results.</td></tr>
-                        </tbody>
-                    </table>
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center">
+                        <h3><i data-lucide="clipboard-list"></i> <span>දෛනික වැඩ සටහන් (Daily User Activity Log)</span></h3>
+                        <span id="perfLogCount" class="pill pill-violet">0 Logs</span>
+                    </div>
+                    <div style="overflow-x:auto">
+                        <table class="premium-table" style="width:100%; border-collapse:collapse">
+                            <thead>
+                                <tr>
+                                    <th>දිනය (Date)</th>
+                                    <th>වේලාව (Time)</th>
+                                    <th>නිලධාරියා (User)</th>
+                                    <th>ක්‍රියාව (Action)</th>
+                                    <th>විස්තරය (Details)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="officerTableBody">
+                                <tr><td colspan="5" style="text-align:center; padding:32px; color:#9ca3af; font-style:italic">Loading daily logs...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div><!-- end tabOfficer -->
 
@@ -545,8 +553,11 @@
                             document.getElementById('settingsMenuLink')?.classList.remove('hidden');
                         }
                         // Set default month to current month for perf
-                        const pm = document.getElementById('perfMonth');
-                        if (pm && !pm.value) pm.value = new Date().toISOString().slice(0, 7);
+                        const todayYmd = new Date().toISOString().split('T')[0];
+                        const pdfEl = document.getElementById('perfDateFrom');
+                        const pdtEl = document.getElementById('perfDateTo');
+                        if (pdfEl && !pdfEl.value) pdfEl.value = todayYmd;
+                        if (pdtEl && !pdtEl.value) pdtEl.value = todayYmd;
                         loadReport();
                     }, 300);
                 };
@@ -556,54 +567,88 @@
                     document.getElementById('tabOfficer').style.display  = tab === 'Officer'  ? 'block' : 'none';
                     document.getElementById('btnRecovery').classList.toggle('active', tab === 'Recovery');
                     document.getElementById('btnOfficer').classList.toggle('active',  tab === 'Officer');
-                    if (tab === 'Officer') loadOfficerPerf();
+                    const titleEl = document.getElementById('printReportTitle');
+                    const lbl1 = document.getElementById('printMetaLbl1');
+                    const lbl2 = document.getElementById('printMetaLbl2');
+                    if (tab === 'Officer') {
+                        if (titleEl) titleEl.textContent = 'DAILY USER ACTIVITY LOG';
+                        if (lbl1) lbl1.textContent = 'Officer / User:';
+                        if (lbl2) lbl2.textContent = 'Date Range:';
+                        loadOfficerPerf();
+                    } else {
+                        if (titleEl) titleEl.textContent = 'RECOVERY REPORT';
+                        if (lbl1) lbl1.textContent = 'Status Filter:';
+                        if (lbl2) lbl2.textContent = 'Target Month:';
+                        loadReport();
+                    }
                     if (typeof lucide !== 'undefined') lucide.createIcons({ root: document.body });
                 };
 
-                let _officerChartInst = null;
                 window.loadOfficerPerf = async function() {
-                    const monthPrefix = document.getElementById('perfMonth')?.value || null;
-                    const data = await getOfficerPerformanceMetrics(monthPrefix);
-                    // Stats
-                    const totalAct = data.reduce((s, d) => s + d.calls + d.visits + d.letters + d.demand, 0);
-                    const totalVis = data.reduce((s, d) => s + d.visits, 0);
-                    const totalPro = data.reduce((s, d) => s + d.promises, 0);
-                    const totalAmt = data.reduce((s, d) => s + d.totalAmt, 0);
-                    document.getElementById('perfStatActions').textContent  = totalAct;
-                    document.getElementById('perfStatVisits').textContent   = totalVis;
-                    document.getElementById('perfStatPromises').textContent = totalPro;
-                    document.getElementById('perfStatAmt').textContent      = 'LKR ' + totalAmt.toLocaleString('en-LK', {minimumFractionDigits:0});
-                    // Chart
-                    const ctx = document.getElementById('officerChart')?.getContext('2d');
-                    if (ctx) {
-                        if (_officerChartInst) _officerChartInst.destroy();
-                        _officerChartInst = new Chart(ctx, {
-                            type: 'bar',
-                            data: {
-                                labels: data.map(d => d.officer.length > 20 ? d.officer.slice(0,20)+'...' : d.officer),
-                                datasets: [
-                                    { label: 'Calls', data: data.map(d => d.calls), backgroundColor: '#a78bfa', borderRadius: 5 },
-                                    { label: 'Visits', data: data.map(d => d.visits), backgroundColor: '#34d399', borderRadius: 5 },
-                                    { label: 'Promises', data: data.map(d => d.promises), backgroundColor: '#fbbf24', borderRadius: 5 },
-                                ]
-                            },
-                            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+                    const fromDate = document.getElementById('perfDateFrom')?.value || '';
+                    const toDate = document.getElementById('perfDateTo')?.value || '';
+                    const userFilterEl = document.getElementById('perfUserFilter');
+                    const selectedUser = userFilterEl?.value || 'all';
+
+                    let logs = await window.db.getAll("activity_logs") || [];
+                    logs.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+
+                    if (userFilterEl) {
+                        const prevVal = userFilterEl.value;
+                        const uniqueUsers = Array.from(new Set(logs.map(l => l.user || 'System').filter(Boolean))).sort();
+                        userFilterEl.innerHTML = '<option value="all">All Users</option>' +
+                            uniqueUsers.map(u => `<option value="${u}">${u}</option>`).join('');
+                        if (uniqueUsers.includes(prevVal)) userFilterEl.value = prevVal;
+                    }
+
+                    if (fromDate || toDate) {
+                        logs = logs.filter(l => {
+                            if (!l.timestamp) return false;
+                            const d = new Date(l.timestamp);
+                            const localYmd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                            if (fromDate && localYmd < fromDate) return false;
+                            if (toDate && localYmd > toDate) return false;
+                            return true;
                         });
                     }
-                    // Table
+
+                    if (selectedUser && selectedUser !== 'all') {
+                        logs = logs.filter(l => (l.user || 'System') === selectedUser);
+                    }
+
+                    const pFilter = document.getElementById('printFilterLabel');
+                    const pMonth = document.getElementById('printMonthLabel');
+                    if (pFilter) pFilter.innerText = selectedUser === 'all' ? 'All Users' : selectedUser;
+                    if (pMonth) {
+                        if (fromDate && toDate) pMonth.innerText = (fromDate === toDate) ? fromDate : `${fromDate} to ${toDate}`;
+                        else if (fromDate) pMonth.innerText = `From ${fromDate}`;
+                        else if (toDate) pMonth.innerText = `Up to ${toDate}`;
+                        else pMonth.innerText = 'All Dates';
+                    }
+
+                    const countBadge = document.getElementById('perfLogCount');
+                    if (countBadge) countBadge.textContent = `${logs.length} Log${logs.length === 1 ? '' : 's'}`;
+
                     const tbody = document.getElementById('officerTableBody');
-                    if (!data.length) {
-                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:#9ca3af;font-style:italic">No performance data found for this period.</td></tr>';
+                    if (!logs.length) {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af;font-style:italic">No user activity logs found for this filter.</td></tr>';
                         return;
                     }
-                    tbody.innerHTML = data.map(d => `<tr>
-                        <td style="padding:12px 14px; font-weight:700">${d.officer}</td>
-                        <td style="text-align:center; padding:12px 14px">${d.calls}</td>
-                        <td style="text-align:center; padding:12px 14px">${d.visits}</td>
-                        <td style="text-align:center; padding:12px 14px">${d.letters}</td>
-                        <td style="text-align:center; padding:12px 14px; font-weight:700; color:#7c3aed">${d.promises}</td>
-                        <td style="text-align:center; padding:12px 14px; font-weight:700; color:#10b981">LKR ${d.totalAmt.toLocaleString('en-LK', {minimumFractionDigits:0})}</td>
-                    </tr>`).join('');
+
+                    tbody.innerHTML = logs.map(l => {
+                        const dt = l.timestamp ? new Date(l.timestamp) : null;
+                        const dateStr = dt ? dt.toLocaleDateString('en-CA') : '-';
+                        const timeStr = dt ? dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) : '-';
+                        const userStr = l.user || 'System';
+                        const badgeClass = l.type === 'danger' ? 'pill-rose' : (l.type === 'warning' ? 'pill-amber' : 'pill-violet');
+                        return `<tr>
+                            <td style="font-weight:600;white-space:nowrap">${dateStr}</td>
+                            <td style="color:#64748b;font-weight:600;white-space:nowrap">${timeStr}</td>
+                            <td><span class="pill pill-violet">${userStr}</span></td>
+                            <td><span class="pill ${badgeClass}">${l.action || 'Action'}</span></td>
+                            <td style="color:#334155">${l.details || '-'}</td>
+                        </tr>`;
+                    }).join('');
                 };
 
 

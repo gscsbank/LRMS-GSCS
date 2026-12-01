@@ -283,12 +283,39 @@ async function handlePDFUpload(event) {
                 // ── Match & Save ──────────────────────────────────────────────
                 const allExisting = await window.db.getAll('customers');
 
+                // Build a Member Profile lookup map (by accountNo & digits) so new/sibling loans
+                // automatically inherit existing Address, Phone, and Map Location from the member's profile.
+                const memberProfileMap = new Map();
+                const registerProfile = (rec) => {
+                    if (!rec || rec.isDeleted === true || rec.isDeleted === 'true') return;
+                    const acc = String(rec.accountNo || '').trim().toLowerCase();
+                    const accD = digitsOnly(acc);
+                    const keys = [acc, accD && accD.length >= 4 ? accD : ''].filter(Boolean);
+                    if (keys.length === 0) return;
+
+                    let prof = keys.map(k => memberProfileMap.get(k)).find(Boolean);
+                    if (!prof) prof = { name: '', address: '', phone: '', mapLink: '' };
+                    if (!prof.name && rec.name) prof.name = rec.name;
+                    if (!prof.address && rec.address) prof.address = rec.address;
+                    if (!prof.phone && rec.phone) prof.phone = rec.phone;
+                    if (!prof.mapLink && rec.mapLink) prof.mapLink = rec.mapLink;
+                    keys.forEach(k => memberProfileMap.set(k, prof));
+                };
+                (allExisting || []).forEach(registerProfile);
+
+                const getMemberProfile = (accountNo) => {
+                    const acc = String(accountNo || '').trim().toLowerCase();
+                    const accD = digitsOnly(acc);
+                    return memberProfileMap.get(acc) || (accD && accD.length >= 4 ? memberProfileMap.get(accD) : null);
+                };
+
                 let updatedCount = 0;
                 let newCount     = 0;
 
                 for (const c of extractedCustomers) {
                     try {
                         const match = findDBMatch(allExisting, c);
+                        const memberProf = getMemberProfile(c.accountNo);
 
                         if (match) {
                             updatedCount++;
@@ -299,6 +326,12 @@ async function handlePDFUpload(event) {
                             // Clean up name if match had embedded digits
                             if (c.name && (!match.name || match.name.match(/\b\d{7,12}\b/))) {
                                 match.name = c.name;
+                            }
+                            // Backfill shared profile info from sibling loans if missing on this loan
+                            if (memberProf) {
+                                if (!match.address && memberProf.address) match.address = memberProf.address;
+                                if (!match.phone && memberProf.phone) match.phone = memberProf.phone;
+                                if (!match.mapLink && memberProf.mapLink) match.mapLink = memberProf.mapLink;
                             }
                             match.loanAmount         = c.loanAmount;
                             match.balanceAmount       = c.balanceAmount;
@@ -338,12 +371,20 @@ async function handlePDFUpload(event) {
                             c.status = (c.arrearsInstallments > 3) ? 'High Risk' : 'Normal';
                             c.addedDate = c.addedDate || new Date().toISOString().split('T')[0];
                             c.createdDate = c.createdDate || new Date().toISOString().split('T')[0];
+                            // Inherit shared Customer Profile (Address, Phone, Map Link) if member already exists
+                            if (memberProf) {
+                                if (!c.name && memberProf.name) c.name = memberProf.name;
+                                if (!c.address && memberProf.address) c.address = memberProf.address;
+                                if (!c.phone && memberProf.phone) c.phone = memberProf.phone;
+                                if (!c.mapLink && memberProf.mapLink) c.mapLink = memberProf.mapLink;
+                            }
                             // Guarantors remain blank for manual entry
                             c.guarantor1 = '';
                             c.guarantor1Address = '';
                             c.guarantor2 = '';
                             c.guarantor2Address = '';
                             await window.db.add('customers', c);
+                            registerProfile(c);
                         }
                     } catch (rowErr) {
                         console.error(`Error saving ${c.name}:`, rowErr);

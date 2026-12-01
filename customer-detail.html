@@ -11,7 +11,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/db.js?v=3.15"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="css/style.css?v=3.17">
+    <link rel="stylesheet" href="css/style.css?v=7.0">
     <!-- Leaflet Map for Location Picker -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -202,14 +202,13 @@
 
                                     <div class="nav-links" id="topNavLinks">
                 <a href="index.html" class="nav-link"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a>
-                <a href="calendar.html" class="nav-link"><i data-lucide="calendar"></i> <span>Calendar</span></a>
+                <a href="customers.html" class="nav-link"><i data-lucide="users"></i> <span>Customers</span></a>
                 <a href="bulk-messenger.html" class="nav-link"><i data-lucide="send"></i> <span>Messenger</span></a>
                 <a href="categories.html" class="nav-link"><i data-lucide="layers"></i> <span>Categories</span></a>
                 <a href="reports.html" class="nav-link"><i data-lucide="file-bar-chart"></i> <span>Reports</span></a>
                 <a href="monthly-report.html" class="nav-link"><i data-lucide="book-open"></i> <span>Monthly Report</span></a>
                 <a href="letters.html" class="nav-link"><i data-lucide="file-text"></i> <span>Letters</span></a>
                 <a href="field-visit.html" class="nav-link"><i data-lucide="map-pin"></i> <span>Field Visit</span></a>
-                <a href="loan-restructuring.html" class="nav-link"><i data-lucide="refresh-cw"></i> <span>Restructuring</span></a>
                 <a href="reminders.html" class="nav-link"><i data-lucide="bell"></i> <span>Reminders</span></a>
                 <a href="legal-actions.html" class="nav-link"><i data-lucide="scale"></i> <span>Legal Actions</span></a>
                 <a href="closed-loans.html" class="nav-link"><i data-lucide="archive"></i> <span>Closed Loans</span></a>
@@ -757,6 +756,12 @@
                         </div>
                         <div style="font-size:.72rem;color:var(--text-muted);margin-top:5px">📍 Click <strong>🗺️ Mark on Map</strong> to visually search & pin customer house location on the interactive map.</div>
                     </div>
+                    <div class="md:col-span-2" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:10px 12px">
+                        <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;color:#4c1d95;font-weight:600;cursor:pointer;margin:0">
+                            <input type="checkbox" id="syncProfileAcrossLoans" checked style="width:16px;height:16px;accent-color:#7c3aed">
+                            <span>Sync Customer Profile (Name, Address, Phone, Map Location) across all loans of this Member ID</span>
+                        </label>
+                    </div>
                     <div class="md:col-span-2 modal-footer" style="padding:0;border:none;margin-top:10px">
                         <button type="button" onclick="toggleEditModal()" class="btn btn-ghost">Cancel</button>
                         <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -949,6 +954,23 @@
                         (String(c.accountNo || '').trim() === cleanCustAcc || 
                          (cleanCustAccDigits && digitsOnly(c.accountNo) === cleanCustAccDigits))
                     );
+
+                    // Unify shared Customer Profile (Address, Phone, Map Link) across sibling loans if missing on current loan
+                    for (const sib of memberLoans) {
+                        if (!customer.address && sib.address) {
+                            customer.address = sib.address;
+                            const pa = document.getElementById('profileAddress');
+                            if (pa) pa.innerText = customer.address;
+                        }
+                        if (!customer.phone && sib.phone) {
+                            customer.phone = sib.phone;
+                            const pp = document.getElementById('profilePhone');
+                            if (pp) pp.innerText = customer.phone;
+                        }
+                        if (!customer.mapLink && sib.mapLink) {
+                            customer.mapLink = sib.mapLink;
+                        }
+                    }
 
                     const loansContainer = document.getElementById('memberLoansContainer');
                     if (loansContainer) {
@@ -1238,6 +1260,9 @@
                     else if (actionType.includes("visiting")) { icon = "map-pin"; color = "emerald"; }
 
                     const dateStr = action.date ? new Date(action.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A';
+                    const addedByBadge = action.addedBy
+                        ? `<span style="display:inline-flex;align-items:center;gap:4px;background:#f3f1fe;color:#6c5ce7;padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:700;margin-left:6px"><i data-lucide="user" style="width:11px;height:11px"></i> ${action.addedBy}</span>`
+                        : '';
 
                     // Timeline Item (Screen)
                     if (container) {
@@ -1249,7 +1274,7 @@
                                     <div class="tl-card-header">
                                         <div>
                                             <h5>${actionType}</h5>
-                                            <p style="font-size:0.7rem;color:#9ca3af;font-weight:600;margin-top:2px">${dateStr}</p>
+                                            <p style="font-size:0.7rem;color:#9ca3af;font-weight:600;margin-top:2px;display:flex;align-items:center;flex-wrap:wrap;gap:4px">${dateStr} ${addedByBadge}</p>
                                         </div>
                                         <button onclick="openEditActionModal('${action.id}')" class="btn btn-ghost no-print" style="padding:4px;color:#9ca3af">
                                             <i data-lucide="pencil" style="width:14px;height:14px"></i>
@@ -1282,6 +1307,7 @@
                         let notes = [];
                         if (action.response) notes.push(`<strong>Response:</strong> ${action.response}`);
                         if (action.officerNote) notes.push(`<strong>Note:</strong> ${action.officerNote}`);
+                        if (action.addedBy) notes.push(`<strong>Officer:</strong> ${action.addedBy}`);
 
                         tr.innerHTML = `
                                     <td style="font-weight:600">${dateStr}</td>
@@ -1308,7 +1334,8 @@
                         date: document.getElementById('actionDate').value,
                         response: document.getElementById('actionResponse').value.trim() || null,
                         officerNote: document.getElementById('officerNote').value.trim() || null,
-                        followUpDate: document.getElementById('followUpDate').value || null
+                        followUpDate: document.getElementById('followUpDate').value || null,
+                        addedBy: sessionStorage.getItem('lrms_user_name') || sessionStorage.getItem('lrms_user') || 'System'
                     };
                     if (await addAction(actionData)) {
                         document.getElementById('actionResponse').value = '';
@@ -1350,9 +1377,9 @@
                         : getCustomerByAccountNo(currentAccountNo);
                     fetchPromise.then(c => {
                         if (!c) return;
-                        document.getElementById('editAccNo').value = c.accountNo || '';
-                        document.getElementById('editCustName').value = c.name;
-                        document.getElementById('editAddress').value = c.address || '';
+                        document.getElementById('editAccNo').value = c.accountNo || (currentCustomer && currentCustomer.accountNo) || '';
+                        document.getElementById('editCustName').value = c.name || (currentCustomer && currentCustomer.name) || '';
+                        document.getElementById('editAddress').value = c.address || (currentCustomer && currentCustomer.address) || '';
                         document.getElementById('editLoanAccNo').value = c.loanAccountNo || '';
                         document.getElementById('editLoanDate').value = c.loanDate || '';
                         document.getElementById('editLoanAmount').value = c.loanAmount;
@@ -1364,8 +1391,8 @@
                         document.getElementById('editGuarantor2').value = c.guarantor2 || '';
                         document.getElementById('editGuarantor2Phone').value = c.guarantor2Phone || '';
                         document.getElementById('editGuarantor2Address').value = c.guarantor2Address || '';
-                        document.getElementById('editPhone').value = c.phone || '';
-                        document.getElementById('editMapLink').value = c.mapLink || '';
+                        document.getElementById('editPhone').value = c.phone || (currentCustomer && currentCustomer.phone) || '';
+                        document.getElementById('editMapLink').value = c.mapLink || (currentCustomer && currentCustomer.mapLink) || '';
                         if (typeof lucide !== 'undefined') lucide.createIcons({ root: document.getElementById('editModal') });
                     });
                 }
@@ -1393,7 +1420,35 @@
                         phone: document.getElementById('editPhone').value.trim(),
                         mapLink: document.getElementById('editMapLink').value.trim()
                     };
-                    if (await updateCustomer(currentAccountNo, d, currentCustomerId)) { 
+                    if (await updateCustomer(currentAccountNo, d, currentCustomerId)) {
+                        const syncProfile = document.getElementById('syncProfileAcrossLoans')?.checked;
+                        if (syncProfile) {
+                            try {
+                                const allDocs = await window.db.getAll("customers");
+                                const oldAccClean = String(currentAccountNo || '').trim();
+                                const oldAccDigits = digitsOnly(oldAccClean);
+                                const siblingLoans = (allDocs || []).filter(c =>
+                                    !c.isDeleted &&
+                                    c.isDeleted !== 'true' &&
+                                    c.id !== currentCustomerId &&
+                                    (String(c.accountNo || '').trim() === oldAccClean ||
+                                     (oldAccDigits && digitsOnly(c.accountNo) === oldAccDigits))
+                                );
+                                for (const sib of siblingLoans) {
+                                    await window.db.update("customers", sib.id, {
+                                        ...sib,
+                                        accountNo: d.accountNo || sib.accountNo,
+                                        name: d.name,
+                                        address: d.address,
+                                        phone: d.phone,
+                                        mapLink: d.mapLink
+                                    });
+                                }
+                                if (siblingLoans.length > 0) invalidateCache('customers');
+                            } catch (syncErr) {
+                                console.warn("Profile sync warning:", syncErr);
+                            }
+                        }
                         if (d.accountNo && d.accountNo !== currentAccountNo) {
                             const idParam = currentCustomerId ? `&id=${encodeURIComponent(currentCustomerId)}` : '';
                             window.location.href = `customer-detail.html?accountNo=${encodeURIComponent(d.accountNo)}${idParam}`;

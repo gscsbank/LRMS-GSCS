@@ -14,7 +14,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- PDF.js for Client-Side PDF Parsing -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-    <link rel="stylesheet" href="css/style.css?v=4.2">
+    <link rel="stylesheet" href="css/style.css?v=7.0">
     <!-- Leaflet Map for Location Picker -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -155,16 +155,16 @@
                     <span class="system-name">Loan Recovery System</span>
                     <span class="powered-by">System Engine : <span class="power-glow" style="color:#60a5fa;font-weight:800">IRAASOFT OS</span></span>
                 </div>
+            </div>
                                     <div class="nav-links" id="topNavLinks">
                 <a href="index.html" class="nav-link active"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a>
-                <a href="calendar.html" class="nav-link"><i data-lucide="calendar"></i> <span>Calendar</span></a>
+                <a href="customers.html" class="nav-link"><i data-lucide="users"></i> <span>Customers</span></a>
                 <a href="bulk-messenger.html" class="nav-link"><i data-lucide="send"></i> <span>Messenger</span></a>
                 <a href="categories.html" class="nav-link"><i data-lucide="layers"></i> <span>Categories</span></a>
                 <a href="reports.html" class="nav-link"><i data-lucide="file-bar-chart"></i> <span>Reports</span></a>
                 <a href="monthly-report.html" class="nav-link"><i data-lucide="book-open"></i> <span>Monthly Report</span></a>
                 <a href="letters.html" class="nav-link"><i data-lucide="file-text"></i> <span>Letters</span></a>
                 <a href="field-visit.html" class="nav-link"><i data-lucide="map-pin"></i> <span>Field Visit</span></a>
-                <a href="loan-restructuring.html" class="nav-link"><i data-lucide="refresh-cw"></i> <span>Restructuring</span></a>
                 <a href="reminders.html" class="nav-link"><i data-lucide="bell"></i> <span>Reminders</span></a>
                 <a href="legal-actions.html" class="nav-link"><i data-lucide="scale"></i> <span>Legal Actions</span></a>
                 <a href="closed-loans.html" class="nav-link"><i data-lucide="archive"></i> <span>Closed Loans</span></a>
@@ -208,7 +208,7 @@
                 <div id="currentTime" style="font-size:1.2rem; font-weight:800; color:#1e1b4b">00:00:00</div>
             </div>
             <div style="display:flex;align-items:center;gap:12px">
-                <button onclick="document.getElementById('pdfUploadInput').click()" class="btn btn-secondary" style="background: #f3e8ff; color: #7c3aed; border: 1px solid #d8b4fe;">
+                <button onclick="document.getElementById('pdfUploadInput').click()" class="btn btn-secondary" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe;">
                     <i data-lucide="file-text"></i> Import Loans PDF
                 </button>
                 <button onclick="toggleModal()" class="btn btn-primary">
@@ -222,7 +222,7 @@
 
             <!-- Stat Cards -->
             <div class="stat-grid">
-                <div class="stat-card violet">
+                <div class="stat-card violet" style="cursor:pointer" onclick="window.location.href='customers.html'" title="View all customers">
                     <div class="stat-icon violet">
                         <i data-lucide="users" style="width:22px;height:22px"></i>
                     </div>
@@ -265,7 +265,7 @@
                 <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="card">
                         <div class="card-header">
-                            <h3><i data-lucide="pie-chart" style="width:18px;height:18px;color:#7c3aed"></i> Loan Status
+                            <h3><i data-lucide="pie-chart" style="width:18px;height:18px;color:#2563eb"></i> Loan Status
                             </h3>
                         </div>
                         <div class="card-body"
@@ -275,7 +275,7 @@
                     </div>
                     <div class="card">
                         <div class="card-header">
-                            <h3><i data-lucide="bar-chart-3" style="width:18px;height:18px;color:#7c3aed"></i>
+                            <h3><i data-lucide="bar-chart-3" style="width:18px;height:18px;color:#2563eb"></i>
                                 Categories</h3>
                         </div>
                         <div class="card-body"
@@ -288,8 +288,8 @@
                 <div style="display: flex; flex-direction: column; gap: 16px;">
                     <div class="card" style="display: flex; flex-direction: column; flex: 1;">
                         <div class="card-header">
-                            <h3><i data-lucide="bell" style="width:18px;height:18px;color:#7c3aed"></i> Priority Tasks</h3>
-                            <a href="reminders.html" style="font-size: 0.75rem; color: #7c3aed; font-weight: 700; text-decoration: none;">View All</a>
+                            <h3><i data-lucide="bell" style="width:18px;height:18px;color:#2563eb"></i> Priority Tasks</h3>
+                            <a href="reminders.html" style="font-size: 0.75rem; color: #2563eb; font-weight: 700; text-decoration: none;">View All</a>
                         </div>
                         <div class="card-body" style="padding: 0; flex: 1; max-height: 140px; overflow-y: auto;">
                             <div id="priorityRemindersList" style="display: flex; flex-direction: column;">
@@ -322,112 +322,7 @@
                 </div>
             </div>
 
-            <!-- Customer List Section -->
-            <div class="card" style="margin-bottom:24px">
-                <div class="card-header">
-                    <h3><i data-lucide="users" style="width:18px;height:18px;color:#7c3aed"></i> Customer List</h3>
-                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                        <div class="search-wrap" style="width:220px">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                            <input type="text" id="searchInput" class="search-input" placeholder="Search Name / Acc...">
-                        </div>
-                        <div class="filter-wrap" style="width:200px">
-                            <select id="statusFilter" class="form-select" onchange="loadTableData()" style="height:38px; font-size:0.875rem; border-radius:10px; border:1px solid #e5e7eb; padding:0 12px; font-weight:500; color:#4b5563; outline:none; cursor:pointer">
-                                <option value="all">All Statuses</option>
-                                <option value="added_today">Added Today (අද එක් වූ)</option>
-                                <option value="Normal">Normal</option>
-                                <option value="High Risk">High Risk</option>
-                                <option value="Legal Action">Legal Action</option>
-                                <option value="Loan Closed">Loan Closed</option>
-                            </select>
-                        </div>
-                        <div class="filter-wrap" style="width:180px">
-                            <select id="categoryFilter" class="form-select" onchange="loadTableData()" style="height:38px; font-size:0.875rem; border-radius:10px; border:1px solid #e5e7eb; padding:0 12px; font-weight:500; color:#4b5563; outline:none; cursor:pointer">
-                                <option value="all">All Categories</option>
-                                <option>Instant Loan</option>
-                                <option>General Loan</option>
-                                <option>Business Loan</option>
-                                <option>Long Term Loan</option>
-                                <option>Advanced Loan</option>
-                                <option>Festival Loan</option>
-                                <option>Athwela Team Loan</option>
-                                <option>Athamaru Loan</option>
-                                <option>Swashakthi Loan 01</option>
-                                <option>Swashakthi Loan 02</option>
-                                <option>Sap Loan</option>
-                                <option>Suhuru Farm Loan</option>
-                                <option>Equipment Loan</option>
-                                <option>Usawigatha Loan</option>
-                            </select>
-                        </div>
-                        <!-- View toggle -->
-                        <div class="view-toggle-container" style="display:inline-flex;background:#f1f5f9;padding:4px;border-radius:99px;border:1px solid var(--border)">
-                            <button class="view-btn active" id="btnDashCard" onclick="setDashView('card')" style="padding:5px 14px;font-size:0.75rem;font-weight:700;border-radius:99px;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .2s;background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08)">
-                                <i data-lucide="grid-2x2" style="width:13px;height:13px"></i> Cards
-                            </button>
-                            <button class="view-btn" id="btnDashList" onclick="setDashView('list')" style="padding:5px 14px;font-size:0.75rem;font-weight:700;border-radius:99px;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .2s;background:transparent;color:var(--text-secondary)">
-                                <i data-lucide="table-2" style="width:13px;height:13px"></i> Table
-                            </button>
-                        </div>
-                        <div id="restoreStatus" style="font-size:0.75rem; color:#7c3aed; font-weight:700;"></div>
-                    </div>
-                </div>
-                <!-- Card Grid View -->
-                <div id="dashCardGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;padding:20px 24px;align-items:start">
-                    <div style="grid-column:1/-1;text-align:center;color:#9ca3af;padding:32px">Loading customers...</div>
-                </div>
-                <!-- Table View -->
-                <div id="dashTableView" style="display:none;overflow-x:auto">
-                    <table class="premium-table">
-                        <thead>
-                            <tr>
-                                <th style="width:40px;text-align:center"><input type="checkbox" id="selectAll"></th>
-                                <th style="width:50px;text-align:center">#</th>
-                                <th>Account</th>
-                                <th>Name</th>
-                                <th>Loan Info</th>
-                                <th style="text-align:center">Status</th>
-                                <th style="text-align:center" class="no-print">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="customerTableBody">
-                            <tr><td colspan="7" style="text-align:center;padding:32px;color:#9ca3af">Loading data</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div id="bulkActionBar"
-                class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white shadow-2xl border border-violet-100 px-6 py-4 rounded-full hidden items-center gap-4 z-50">
-                <span id="bulkCountText" class="text-sm font-bold text-violet-700">0 selected</span>
-                <div class="h-6 w-px bg-gray-200"></div>
-                <div class="flex items-center gap-2">
-                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Template:</span>
-                    <select id="bulkTemplate"
-                        class="text-xs font-bold text-violet-600 bg-violet-50 border-none rounded-md px-2 py-1 cursor-pointer outline-none">
-                        <option value="normal">Normal Reminder</option>
-                        <option value="legal">Legal Warning</option>
-                    </select>
-                </div>
-                <div class="h-6 w-px bg-gray-200"></div>
-                <button onclick="handleBulkAction('whatsapp')"
-                    class="flex items-center gap-2 text-sm font-bold text-green-600 hover:text-green-700">
-                    <i data-lucide="message-circle" style="width:18px;height:18px"></i> Bulk WhatsApp
-                </button>
-                <button onclick="handleBulkAction('sms')"
-                    class="flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700">
-                    <i data-lucide="smartphone" style="width:18px;height:18px"></i> Bulk SMS
-                </button>
-                <div class="h-6 w-px bg-gray-200"></div>
-                <button onclick="goToBulkMessenger()"
-                    class="flex items-center gap-2 text-sm font-bold text-violet-600 hover:text-violet-700">
-                    <i data-lucide="send" style="width:18px;height:18px"></i> Custom Messenger
-                </button>
-                <button onclick="clearSelection()"
-                    class="text-xs font-bold text-gray-400 hover:text-gray-600 cursor-pointer">Cancel</button>
-            </div>
-
-            <!-- Follow-up Alerts -->
+<!-- Follow-up Alerts -->
             <div class="card">
                 <div class="card-header">
                     <h3><i data-lucide="bell-ring" style="width:18px;height:18px;color:#e11d48"></i> Pending Follow-ups
@@ -453,7 +348,7 @@
                         <div style="padding:20px; text-align:center; color:#9ca3af; font-size:0.85rem; font-style:italic">Loading risk assessment...</div>
                     </div>
                     <div style="padding:10px 16px; border-top:1px solid #f3f4f6; text-align:right">
-                        <a href="reports.html" style="font-size:0.78rem; font-weight:700; color:#7c3aed; text-decoration:none">රිපෝර්ටුවේ බලන්න &rarr;</a>
+                        <a href="reports.html" style="font-size:0.78rem; font-weight:700; color:#2563eb; text-decoration:none">රිපෝර්ටුවේ බලන්න &rarr;</a>
                     </div>
                 </div>
             </div>
@@ -472,7 +367,7 @@
                     style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid #ede9fe;margin-bottom:20px">
                     <p
                         style="font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:700;color:#1e1b4b;display:flex;align-items:center;gap:8px">
-                        <i data-lucide="user-plus" style="width:20px;height:20px;color:#7c3aed"></i>
+                        <i data-lucide="user-plus" style="width:20px;height:20px;color:#2563eb"></i>
                         Add New Customer
                     </p>
                     <div class="modal-close cursor-pointer z-50" onclick="toggleModal()"
@@ -482,6 +377,37 @@
                 </div>
 
                 <form id="addCustomerForm" class="space-y-5">
+                    <!-- Banking Profile Lookup & Auto-Fill -->
+                    <div id="customerLookupSection" style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 14px;position:relative">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+                            <label class="form-label" style="margin:0;display:flex;align-items:center;gap:6px;color:#4c1d95;font-size:.78rem">
+                                <i data-lucide="user-check" style="width:14px;height:14px;color:#2563eb"></i>
+                                Existing Customer Profile (දැනටමත් සිටින සාමාජිකයෙකුද?)
+                            </label>
+                            <span style="font-size:.7rem;color:#64748b">Auto-fills Name, Address, Phone &amp; Map</span>
+                        </div>
+                        <div style="position:relative">
+                            <input type="text" id="existingCustomerLookup" autocomplete="off"
+                                placeholder="Search by Member ID, Name, or Phone to auto-fill..."
+                                class="form-input" style="background:#fff;padding-left:34px;font-size:.83rem">
+                            <i data-lucide="search" style="width:15px;height:15px;color:#94a3b8;position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none"></i>
+                        </div>
+                        <div id="existingCustomerResults" style="display:none;position:absolute;left:14px;right:14px;top:78px;background:#fff;border:1.5px solid #c4b5fd;border-radius:10px;box-shadow:0 10px 25px rgba(15,23,42,.12);max-height:210px;overflow-y:auto;z-index:60"></div>
+                        <div id="existingProfileBanner" style="display:none;margin-top:10px;background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:10px;padding:10px 12px;align-items:center;justify-content:space-between;gap:10px">
+                            <div style="min-width:0">
+                                <div style="display:flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;color:#4c1d95">
+                                    <i data-lucide="check-circle-2" style="width:15px;height:15px;color:#2563eb;flex-shrink:0"></i>
+                                    <span id="linkedProfileTitle">Profile Linked</span>
+                                    <span id="linkedProfileLoansBadge" style="background:#2563eb;color:#fff;font-size:.68rem;padding:1px 7px;border-radius:999px;font-weight:600"></span>
+                                </div>
+                                <div id="linkedProfileSub" style="font-size:.74rem;color:#5b21b6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+                            </div>
+                            <button type="button" onclick="clearLinkedProfile(true)" style="background:#fff;border:1px solid #ddd6fe;color:#6d28d9;border-radius:8px;padding:4px 10px;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap">
+                                Clear / New
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="form-label">Account Number (Member ID) <span style="color:#ef4444">*</span></label>
@@ -570,13 +496,13 @@
                             <input type="text" id="guarantor2Address" placeholder="Guarantor 2 Address" class="form-input">
                         </div>
                         <div class="grid grid-cols-1" style="grid-column:1/-1">
-                            <label class="form-label"><i data-lucide="map-pin" style="width:13px;height:13px;display:inline;vertical-align:middle;color:#7c3aed"></i> Location Link / Coordinates on Map</label>
+                            <label class="form-label"><i data-lucide="map-pin" style="width:13px;height:13px;display:inline;vertical-align:middle;color:#2563eb"></i> Location Link / Coordinates on Map</label>
                             <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
                                 <input type="url" id="addMapLink" class="form-input" placeholder="Google Maps link or pinned location..." style="flex:1">
                                 <button type="button" onclick="openFormMapPicker('addMapLink', 'custAddress')" style="height:40px;padding:0 14px;background:#f0fdf4;color:#15803d;border:1.5px solid #86efac;border-radius:10px;cursor:pointer;font-weight:800;font-size:.8rem;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all .2s" onmouseover="this.style.background='#dcfce7'" onmouseout="this.style.background='#f0fdf4'">
                                     <i data-lucide="map" style="width:16px;height:16px"></i> Mark on Map
                                 </button>
-                                <button type="button" onclick="getGpsLocation('addMapLink')" style="height:40px;padding:0 12px;background:#ede9fe;color:#7c3aed;border:1.5px solid #c4b5fd;border-radius:10px;cursor:pointer;font-weight:700;font-size:.8rem;display:flex;align-items:center;gap:6px;white-space:nowrap" title="Get current GPS location">
+                                <button type="button" onclick="getGpsLocation('addMapLink')" style="height:40px;padding:0 12px;background:#ede9fe;color:#2563eb;border:1.5px solid #c4b5fd;border-radius:10px;cursor:pointer;font-weight:700;font-size:.8rem;display:flex;align-items:center;gap:6px;white-space:nowrap" title="Get current GPS location">
                                     <i data-lucide="crosshair" style="width:15px;height:15px"></i> GPS
                                 </button>
                                 <button type="button" onclick="openMapLink('addMapLink')" style="height:40px;padding:0 12px;background:#f8fafc;color:#475569;border:1.5px solid #e2e8f0;border-radius:10px;cursor:pointer;font-weight:700;font-size:.8rem;display:flex;align-items:center;gap:6px;white-space:nowrap" title="Preview in Google Maps">
@@ -615,7 +541,161 @@
                 if (modal.classList.contains('opacity-0')) {
                     const form = document.getElementById('addCustomerForm');
                     if (form) form.reset();
+                    if (typeof clearLinkedProfile === 'function') clearLinkedProfile(false);
+                } else {
+                    if (typeof lucide !== 'undefined') lucide.createIcons({ root: modal });
                 }
+            }
+
+            // ── Banking-style Existing Customer Profile Lookup & Auto-Fill ──
+            let _linkedProfileAccNo = null;
+            const _profileFieldIds = ['accNo', 'custName', 'custAddress', 'phoneNumber', 'addMapLink'];
+
+            function _getUniqueMemberProfiles(customers) {
+                const map = new Map();
+                (customers || []).forEach(c => {
+                    const key = (c.accountNo || '').toString().trim().toLowerCase();
+                    if (!key) return;
+                    if (!map.has(key)) {
+                        map.set(key, {
+                            accountNo: (c.accountNo || '').toString().trim(),
+                            name: c.name || '',
+                            address: c.address || '',
+                            phone: c.phone || '',
+                            mapLink: c.mapLink || '',
+                            loanCount: 1
+                        });
+                    } else {
+                        const existing = map.get(key);
+                        existing.loanCount += 1;
+                        if (!existing.address && c.address) existing.address = c.address;
+                        if (!existing.phone && c.phone) existing.phone = c.phone;
+                        if (!existing.mapLink && c.mapLink) existing.mapLink = c.mapLink;
+                    }
+                });
+                return Array.from(map.values());
+            }
+
+            window.linkExistingCustomerProfile = function(profile, focusLoanAcc = true) {
+                if (!profile) return;
+                _linkedProfileAccNo = profile.accountNo;
+                document.getElementById('accNo').value = profile.accountNo || '';
+                document.getElementById('custName').value = profile.name || '';
+                document.getElementById('custAddress').value = profile.address || '';
+                document.getElementById('phoneNumber').value = profile.phone || '';
+                document.getElementById('addMapLink').value = profile.mapLink || '';
+
+                _profileFieldIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && el.value) {
+                        el.style.backgroundColor = '#f5f3ff';
+                        el.style.borderColor = '#a78bfa';
+                    }
+                });
+
+                const banner = document.getElementById('existingProfileBanner');
+                const titleEl = document.getElementById('linkedProfileTitle');
+                const badgeEl = document.getElementById('linkedProfileLoansBadge');
+                const subEl = document.getElementById('linkedProfileSub');
+                if (banner && titleEl && badgeEl && subEl) {
+                    titleEl.textContent = `${profile.name} (${profile.accountNo})`;
+                    badgeEl.textContent = `${profile.loanCount} existing loan${profile.loanCount > 1 ? 's' : ''}`;
+                    subEl.textContent = [profile.phone || 'No Phone', profile.address || 'No Address'].join(' • ');
+                    banner.style.display = 'flex';
+                }
+
+                const resultsEl = document.getElementById('existingCustomerResults');
+                if (resultsEl) resultsEl.style.display = 'none';
+                const lookupEl = document.getElementById('existingCustomerLookup');
+                if (lookupEl) lookupEl.value = '';
+
+                if (typeof lucide !== 'undefined') lucide.createIcons({ root: banner });
+                if (focusLoanAcc) {
+                    const loanAccEl = document.getElementById('loanAccNo');
+                    if (loanAccEl) loanAccEl.focus();
+                }
+            };
+
+            window.clearLinkedProfile = function(clearFields = false) {
+                _linkedProfileAccNo = null;
+                _profileFieldIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.style.backgroundColor = '';
+                        el.style.borderColor = '';
+                        if (clearFields) el.value = '';
+                    }
+                });
+                const banner = document.getElementById('existingProfileBanner');
+                if (banner) banner.style.display = 'none';
+                const resultsEl = document.getElementById('existingCustomerResults');
+                if (resultsEl) resultsEl.style.display = 'none';
+                const lookupEl = document.getElementById('existingCustomerLookup');
+                if (lookupEl) lookupEl.value = '';
+            };
+
+            const lookupInput = document.getElementById('existingCustomerLookup');
+            const resultsBox = document.getElementById('existingCustomerResults');
+            if (lookupInput && resultsBox) {
+                lookupInput.addEventListener('input', async () => {
+                    const q = lookupInput.value.trim().toLowerCase();
+                    if (!q) {
+                        resultsBox.style.display = 'none';
+                        resultsBox.innerHTML = '';
+                        return;
+                    }
+                    const all = await getAllCustomers();
+                    const profiles = _getUniqueMemberProfiles(all).filter(p =>
+                        p.accountNo.toLowerCase().includes(q) ||
+                        p.name.toLowerCase().includes(q) ||
+                        (p.phone && p.phone.toLowerCase().includes(q))
+                    ).slice(0, 8);
+
+                    if (profiles.length === 0) {
+                        resultsBox.innerHTML = `<div style="padding:10px 12px;font-size:.78rem;color:#64748b">No existing member found for "${q}"</div>`;
+                        resultsBox.style.display = 'block';
+                        return;
+                    }
+
+                    resultsBox.innerHTML = profiles.map((p, idx) => `
+                        <div class="lookup-item" data-idx="${idx}" style="padding:9px 12px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:background .15s"
+                            onmouseover="this.style.background='#f5f3ff'" onmouseout="this.style.background='#fff'">
+                            <div style="min-width:0">
+                                <div style="font-size:.82rem;font-weight:700;color:#1e1b4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+                                <div style="font-size:.72rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ID: ${p.accountNo}${p.phone ? ' • ' + p.phone : ''}${p.address ? ' • ' + p.address : ''}</div>
+                            </div>
+                            <span style="background:#ede9fe;color:#6d28d9;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap">${p.loanCount} loan${p.loanCount > 1 ? 's' : ''}</span>
+                        </div>
+                    `).join('');
+                    resultsBox.style.display = 'block';
+
+                    resultsBox.querySelectorAll('.lookup-item').forEach(item => {
+                        item.addEventListener('click', () => {
+                            const prof = profiles[parseInt(item.getAttribute('data-idx'), 10)];
+                            linkExistingCustomerProfile(prof, true);
+                        });
+                    });
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('#customerLookupSection')) {
+                        resultsBox.style.display = 'none';
+                    }
+                });
+            }
+
+            const accNoInput = document.getElementById('accNo');
+            if (accNoInput) {
+                accNoInput.addEventListener('blur', async () => {
+                    const typed = accNoInput.value.trim();
+                    if (!typed || (_linkedProfileAccNo && _linkedProfileAccNo.toLowerCase() === typed.toLowerCase())) return;
+                    const all = await getAllCustomers();
+                    const profiles = _getUniqueMemberProfiles(all);
+                    const match = profiles.find(p => p.accountNo.toLowerCase() === typed.toLowerCase());
+                    if (match) {
+                        linkExistingCustomerProfile(match, false);
+                    }
+                });
             }
 
             const addForm = document.getElementById('addCustomerForm');
@@ -691,13 +771,7 @@
                 loadTableData();
             };
 
-            window.filterAddedToday = function() {
-                const statusSelect = document.getElementById('statusFilter');
-                if (statusSelect) {
-                    statusSelect.value = 'added_today';
-                    loadTableData();
-                }
-            };
+            window.filterAddedToday = function() { window.location.href = 'customers.html?filter=added_today'; };
 
             async function loadTableData() {
                 const customers = await getAllCustomers();
@@ -768,6 +842,7 @@
             function renderDashCards(filtered) {
                 const grid = document.getElementById('dashCardGrid');
                 if (!grid) return;
+                if (!grid) return;
                 if (filtered.length === 0) {
                     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#9ca3af;padding:40px;font-style:italic">No customers found.</div>`;
                     return;
@@ -823,7 +898,7 @@
                         ? `<a href="${waUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:.72rem;font-weight:700;color:#475569;text-decoration:none" onclick="event.stopPropagation()"><i data-lucide='message-square' style='width:11px;height:11px'></i>WA</a>` : '';
                     const locBtn = `<a href="${mapsUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:${c.mapLink?'#fef2f2':'#f8fafc'};border:1px solid ${c.mapLink?'#fca5a5':'#e2e8f0'};border-radius:8px;font-size:.72rem;font-weight:700;color:${c.mapLink?'#dc2626':'#475569'};text-decoration:none" onclick="event.stopPropagation()"><i data-lucide='map-pin' style='width:11px;height:11px'></i>Locate</a>`;
                     const delBtn = `<button onclick="handleDeleteLocal(event,'${jsAcc}')" style="margin-left:auto;padding:5px 8px;border-radius:8px;color:#ef4444;background:#fee2e2;border:none;cursor:pointer"><i data-lucide='trash-2' style='width:12px;height:12px'></i></button>`;
-                    const viewBtn= `<button onclick="window.navigate('customer-detail.html?id=${safeId}')" style="padding:5px 8px;border-radius:8px;color:#7c3aed;background:#f5f3ff;border:none;cursor:pointer" onclick="event.stopPropagation()"><i data-lucide='arrow-right' style='width:12px;height:12px'></i></button>`;
+                    const viewBtn= `<button onclick="window.navigate('customer-detail.html?id=${safeId}')" style="padding:5px 8px;border-radius:8px;color:#2563eb;background:#f5f3ff;border:none;cursor:pointer" onclick="event.stopPropagation()"><i data-lucide='arrow-right' style='width:12px;height:12px'></i></button>`;
 
                     return `<div style="background:#fff;border:1px solid #e2e8f0;${leftBorder}border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.04);display:flex;flex-direction:column;overflow:hidden;cursor:pointer;min-width:0;width:100%;box-sizing:border-box"
                          onmouseover="this.style.boxShadow='0 8px 24px rgba(79,70,229,.1)';this.style.transform='translateY(-2px)';this.style.borderColor='#a5b4fc'"
@@ -909,7 +984,7 @@
                         <td><span class="${badgeClass}">${escapeHTML(c.status)}</span></td>
                         <td style="text-align:right">
                             <button onclick="handleDeleteLocal(event, '${(c.accountNo || '').replace(/'/g, "\\'")}')" style="padding:6px 8px;border-radius:8px;color:#ef4444;background:#fee2e2;border:none;cursor:pointer;transition:all .2s;margin-right:4px" title="Delete"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button>
-                            <button onclick="window.navigate('customer-detail.html?id=${encodeURIComponent(c.id)}')" style="padding:6px 8px;border-radius:8px;color:#7c3aed;background:#f5f3ff;border:none;cursor:pointer;transition:all .2s" title="View"><i data-lucide="arrow-right" style="width:15px;height:15px"></i></button>
+                            <button onclick="window.navigate('customer-detail.html?id=${encodeURIComponent(c.id)}')" style="padding:6px 8px;border-radius:8px;color:#2563eb;background:#f5f3ff;border:none;cursor:pointer;transition:all .2s" title="View"><i data-lucide="arrow-right" style="width:15px;height:15px"></i></button>
                         </td>`;
                     tbody.appendChild(tr);
                 });
@@ -1066,7 +1141,7 @@
                     el.className = cardClass;
                     el.onclick = () => window.navigate(action.customerId ? `customer-detail.html?id=${action.customerId}&accountNo=${action.customerAccountNo}` : `customer-detail.html?accountNo=${action.customerAccountNo}`);
                     el.innerHTML = `
-                        <div style="background:#ede9fe;border-radius:10px;padding:10px;color:#7c3aed;flex-shrink:0">
+                        <div style="background:#ede9fe;border-radius:10px;padding:10px;color:#2563eb;flex-shrink:0">
                             <i data-lucide="calendar-clock" style="width:20px;height:20px"></i>
                         </div>
                         <div style="flex:1">
@@ -1307,7 +1382,7 @@
     </main>
 
     <script src="js/app.js?v=3.18"></script>
-    <script src="js/pdf-scanner.js?v=2.8"></script>
+    <script src="js/pdf-scanner.js?v=2.9"></script>
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="handleRestore(event)">
 <input type="file" id="pdfUploadInput" accept="application/pdf" style="display:none" onchange="handlePDFUpload(event)">
 
@@ -1315,7 +1390,7 @@
 <div id="pdfLoadingModal" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-[60]">
     <div class="modal-overlay absolute w-full h-full bg-slate-900/60 backdrop-blur-sm"></div>
     <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded-2xl shadow-2xl z-50 text-center p-8">
-        <div style="color:#7c3aed; display:flex; justify-content:center; margin-bottom: 20px;">
+        <div style="color:#2563eb; display:flex; justify-content:center; margin-bottom: 20px;">
             <svg class="animate-spin" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
         </div>
         <h3 style="font-family:'Poppins',sans-serif;font-size:1.25rem;font-weight:700;color:#1e1b4b;margin-bottom:8px">Scanning Loan Report...</h3>

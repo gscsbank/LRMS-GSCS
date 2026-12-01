@@ -17,7 +17,6 @@ top_nav_html = """    <!-- Modern Top Navigation -->
             <div class="nav-links" id="topNavLinks">
                 <button class="close-mobile" onclick="toggleMobileMenu()"><i data-lucide="x"></i></button>
                 <a href="index.html" class="nav-link"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a>
-                <a href="calendar.html" class="nav-link"><i data-lucide="calendar"></i> <span>Calendar</span></a>
                 <a href="bulk-messenger.html" class="nav-link"><i data-lucide="send"></i> <span>Messenger</span></a>
                 <a href="categories.html" class="nav-link"><i data-lucide="layers"></i> <span>Categories</span></a>
                 
