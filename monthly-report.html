@@ -10,6 +10,9 @@
     <script src="js/db.js?v=3.15"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="css/style.css?v=7.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         .report-tab-btn.active {
             background: #1e1b4b;
@@ -29,12 +32,25 @@
             color: #1e293b;
         }
 
-        /* ── Screen & Print Shared Styles for Booklet Preview ── */
+        /* ── Screen & Print Shared Styles for A4 B&W Executive Booklet ── */
         #tabPreview {
-            background: #f1f5f9;
-            padding: 30px 15px;
+            background: #e2e8f0;
+            padding: 24px 16px 40px 16px;
             border-radius: 12px;
             margin-top: 15px;
+        }
+
+        .preview-toolbar {
+            width: 210mm;
+            margin: 0 auto 16px auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
         }
 
         .print-page {
@@ -42,165 +58,408 @@
             min-height: 297mm;
             background: #ffffff !important;
             color: #000000 !important;
-            padding: 16mm 15mm;
-            margin: 20px auto 30px auto;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            padding: 12mm 14mm;
+            margin: 0 auto 24px auto;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
             box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 10pt;
-            line-height: 1.45;
+            font-family: 'Noto Sans Sinhala', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 9.2pt;
+            line-height: 1.4;
             position: relative;
-            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-variant-numeric: tabular-nums;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
 
-        .bw-box {
-            border: 1.5px solid #000000 !important;
+        .print-page-body {
+            flex: 1 1 auto;
+        }
+
+        /* True Black & White Logo */
+        .bw-logo {
+            display: inline-block;
+            border: 1.8px solid #000000 !important;
+            padding: 8px 18px;
+            margin-bottom: 14px;
             background: #ffffff !important;
+        }
+
+        .bw-logo img {
+            max-height: 76px;
+            display: block;
+            margin: 0 auto;
+            object-fit: contain;
+            filter: grayscale(100%) contrast(1.25) !important;
+            -webkit-filter: grayscale(100%) contrast(1.25) !important;
+        }
+
+        /* Cover Page Double Frame */
+        .cover-outer {
+            border: 2.2px solid #000000 !important;
+            padding: 3mm;
+            height: 273mm;
+            box-sizing: border-box;
+            background: #ffffff !important;
+        }
+
+        .cover-inner {
+            border: 0.8px solid #000000 !important;
+            padding: 14mm 14mm 12mm 14mm;
+            height: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+            background: #ffffff !important;
+        }
+
+        .cover-title-banner {
+            border-top: 3px solid #000000 !important;
+            border-bottom: 1.2px solid #000000 !important;
+            padding: 14px 10px;
+            margin: 12mm 0 10mm 0;
+            position: relative;
+        }
+
+        .cover-title-banner::after {
+            content: "";
+            display: block;
+            border-bottom: 3px solid #000000;
+            margin-top: 14px;
+            margin-bottom: -18px;
+        }
+
+        .cover-meta-table {
+            width: 86%;
+            margin: 12mm auto 0 auto;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 9.5pt;
+        }
+
+        .cover-meta-table th, .cover-meta-table td {
+            border: 1px solid #000000 !important;
+            padding: 7px 12px;
             color: #000000 !important;
         }
 
+        .cover-meta-table th {
+            width: 42%;
+            background: #f2f2f2 !important;
+            font-weight: 700;
+        }
+
+        .cover-meta-table td {
+            background: #ffffff !important;
+            font-weight: 600;
+        }
+
+        /* Running Header & Footer for Content Pages */
+        .page-running-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid #000000 !important;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        .page-running-header .inst-name {
+            font-size: 9.5pt;
+            font-weight: 800;
+            color: #000000 !important;
+            line-height: 1.2;
+        }
+
+        .page-running-header .inst-sub {
+            font-size: 7.5pt;
+            font-weight: 600;
+            color: #333333 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .page-running-header .doc-meta {
+            text-align: right;
+            font-size: 8pt;
+            line-height: 1.25;
+            color: #000000 !important;
+        }
+
+        .page-running-header .sec-badge {
+            display: inline-block;
+            background: #000000 !important;
+            color: #ffffff !important;
+            font-size: 7pt;
+            font-weight: 700;
+            padding: 2px 7px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .page-running-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #000000 !important;
+            padding-top: 5px;
+            margin-top: 12px;
+            font-size: 7.5pt;
+            color: #222222 !important;
+        }
+
+        /* Section Heading Bar */
+        .section-heading {
+            border-left: 4px solid #000000 !important;
+            border-top: 1px solid #000000 !important;
+            border-right: 1px solid #000000 !important;
+            border-bottom: 1px solid #000000 !important;
+            background: #f2f2f2 !important;
+            padding: 5px 9px;
+            font-weight: 700;
+            font-size: 9.2pt;
+            color: #000000 !important;
+            margin: 10px 0 5px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-heading span.en-tag {
+            font-size: 7.5pt;
+            font-weight: 600;
+            color: #333333 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* KPI Summary Strip */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .kpi-strip-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .kpi-card {
+            border: 1.2px solid #000000 !important;
+            background: #ffffff !important;
+            padding: 6px 8px;
+        }
+
+        .kpi-card .kpi-label {
+            font-size: 7.2pt;
+            font-weight: 700;
+            color: #222222 !important;
+            border-bottom: 1px solid #cccccc;
+            padding-bottom: 2px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .kpi-card .kpi-value {
+            font-size: 10.5pt;
+            font-weight: 800;
+            color: #000000 !important;
+            line-height: 1.2;
+        }
+
+        .kpi-card .kpi-sub {
+            font-size: 7.2pt;
+            color: #333333 !important;
+            margin-top: 2px;
+        }
+
+        /* Formal B&W Tables */
         .bw-table {
             width: 100% !important;
             border-collapse: collapse !important;
-            margin-top: 8px !important;
-            margin-bottom: 14px !important;
+            margin-top: 0 !important;
+            margin-bottom: 10px !important;
+            border: 1.2px solid #000000 !important;
         }
 
         .bw-table th, .bw-table td {
-            border: 1px solid #000000 !important;
-            padding: 6px 10px !important;
-            font-size: 9pt !important;
+            border: 1px solid #555555 !important;
+            padding: 5px 8px !important;
+            font-size: 8.5pt !important;
             color: #000000 !important;
             background: #ffffff !important;
+            vertical-align: middle;
         }
 
-        .bw-table th {
-            background: #f0f0f0 !important;
-            font-weight: bold !important;
-            text-transform: uppercase !important;
+        .bw-table thead th {
+            background: #e5e5e5 !important;
+            border-bottom: 1.5px solid #000000 !important;
+            font-weight: 800 !important;
+            font-size: 8.2pt !important;
+            color: #000000 !important;
+        }
+
+        .bw-table tbody tr:nth-child(even) td {
+            background: #fafafa !important;
+        }
+
+        .bw-table tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .bw-table tr.row-subtotal td {
+            background: #efefef !important;
+            font-weight: 700 !important;
+            border-top: 1.5px solid #000000 !important;
+        }
+
+        .bw-table tr.row-grandtotal td {
+            background: #e5e5e5 !important;
+            font-weight: 800 !important;
+            font-size: 9.2pt !important;
+            border-top: 1.8px solid #000000 !important;
+            border-bottom: 3px double #000000 !important;
         }
 
         .bw-title {
-            font-size: 14pt !important;
+            font-size: 13pt !important;
             font-weight: 800 !important;
             text-align: center !important;
-            text-transform: uppercase !important;
-            letter-spacing: 0.5px !important;
-            margin-bottom: 4px !important;
+            letter-spacing: 0.3px !important;
+            margin-bottom: 2px !important;
             color: #000000 !important;
         }
 
         .bw-subtitle {
-            font-size: 10.5pt !important;
-            font-weight: 700 !important;
+            font-size: 9.5pt !important;
+            font-weight: 600 !important;
             text-align: center !important;
-            margin-bottom: 14px !important;
+            margin-bottom: 10px !important;
             color: #222222 !important;
         }
 
-        .cover-border {
-            border: 3px double #000000 !important;
-            padding: 20mm 15mm !important;
-            min-height: 265mm !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: space-between !important;
-            text-align: center !important;
-            box-sizing: border-box;
+        /* Signature Block */
+        .sig-grid {
+            width: 100%;
+            margin-top: 16mm;
+            border-collapse: collapse;
+            break-inside: avoid;
+            page-break-inside: avoid;
         }
 
-        .sig-table {
-            width: 100% !important;
-            margin-top: 25mm !important;
-            border-collapse: collapse !important;
+        .sig-grid td {
+            width: 50%;
+            text-align: center;
+            vertical-align: top;
+            padding: 0 18px;
             border: none !important;
             background: transparent !important;
-        }
-
-        .sig-table td {
-            border: none !important;
-            background: transparent !important;
-            padding: 0 10px !important;
-            vertical-align: top !important;
-            text-align: center !important;
         }
 
         .sig-line {
-            border-top: 1.5px solid #000000 !important;
-            width: 180px !important;
-            margin: 0 auto 8px auto !important;
+            border-top: 1.2px solid #000000 !important;
+            width: 200px !important;
+            margin: 0 auto 6px auto !important;
         }
 
         .sig-title {
-            font-size: 10pt !important;
-            font-weight: bold !important;
+            font-size: 9pt !important;
+            font-weight: 700 !important;
             color: #000000 !important;
-            line-height: 1.3 !important;
-            margin: 0 !important;
             text-transform: uppercase !important;
         }
 
         .sig-sub {
-            font-size: 8.5pt !important;
-            color: #444444 !important;
-            font-style: italic !important;
-            line-height: 1.2 !important;
+            font-size: 8pt !important;
+            color: #333333 !important;
             margin-top: 2px !important;
+        }
+
+        .sig-date {
+            font-size: 8pt !important;
+            color: #000000 !important;
+            margin-top: 8px !important;
         }
 
         /* ── Print Override ── */
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 10mm 12mm 12mm 12mm;
+                margin: 10mm 12mm;
             }
 
-            body {
+            html, body {
                 background: #ffffff !important;
                 color: #000000 !important;
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-                font-size: 10pt !important;
-                line-height: 1.4 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-family: 'Noto Sans Sinhala', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
-            .no-print, nav, header, .nav-links, .modern-top-nav, button, select, input {
+            .no-print, nav, header, .nav-links, .modern-top-nav, button, select, input, .preview-toolbar {
                 display: none !important;
             }
 
             .main-content {
                 padding: 0 !important;
                 margin: 0 !important;
+                margin-left: 0 !important;
+                width: 100% !important;
             }
 
             .content-area {
                 padding: 0 !important;
+                margin: 0 !important;
                 max-width: 100% !important;
                 background: transparent !important;
             }
 
             #tabPreview {
+                display: block !important;
                 background: transparent !important;
                 padding: 0 !important;
+                margin: 0 !important;
                 border-radius: 0 !important;
             }
 
             .print-page {
                 page-break-before: always !important;
-                padding: 5mm 0 !important;
+                break-before: page !important;
+                padding: 0 !important;
                 margin: 0 !important;
                 width: 100% !important;
-                min-height: auto !important;
+                min-height: 274mm !important;
                 box-shadow: none !important;
-                display: block !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
             }
 
             .print-page:first-of-type {
                 page-break-before: avoid !important;
+                break-before: avoid !important;
+                height: 274mm !important;
             }
 
-            .cover-border {
-                height: 270mm !important;
-                min-height: 270mm !important;
+            .cover-outer {
+                height: 274mm !important;
+            }
+
+            .print-page .bw-logo img {
+                filter: grayscale(100%) contrast(1.25) !important;
+                -webkit-filter: grayscale(100%) contrast(1.25) !important;
             }
         }
     </style>
@@ -262,8 +521,8 @@
                 <p>මාසික කල්පසු ණය අවදානම් හා අයකරගැනීම් වාර්තා පොත</p>
             </div>
             <div style="display:flex;align-items:center;gap:12px">
-                <button onclick="window.print()" class="btn btn-primary" style="background: linear-gradient(135deg, #1e1b4b, #311b92);">
-                    <i data-lucide="printer"></i> Print Report Booklet (A4 B&W)
+                <button onclick="printReportBooklet()" class="btn btn-primary" style="background: linear-gradient(135deg, #1e1b4b, #311b92);">
+                    <i data-lucide="printer"></i> Print Report Booklet (A4 B&amp;W)
                 </button>
             </div>
         </header>
@@ -385,53 +644,75 @@
             <!-- TAB 2: PRINTABLE A4 EXECUTIVE BOOKLET PREVIEW & PRINT SECTION -->
             <div id="tabPreview" style="display:none">
 
+                <!-- Preview Action Bar (Screen Only) -->
+                <div class="preview-toolbar no-print">
+                    <div style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#334155;">
+                        <span style="display:inline-block; background:#0f172a; color:#fff; font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:4px; letter-spacing:0.4px;">A4 BLACK &amp; WHITE</span>
+                        <span>මුද්‍රණය සඳහා සූදානම් (Print-ready A4 Portrait • 4 Pages)</span>
+                    </div>
+                    <button onclick="printReportBooklet()" class="btn btn-primary" style="background:#0f172a; border:none; padding:7px 16px; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
+                        <i data-lucide="printer" style="width:15px;height:15px"></i> Print A4 B&amp;W Report
+                    </button>
+                </div>
+
                 <!-- ════════════════ PAGE 1: COVER PAGE ════════════════ -->
                 <div class="print-page">
-                    <div class="bw-box cover-border">
-                        <div>
-                            <!-- Cover Page Logo -->
-                            <div style="text-align: center; margin-bottom: 15px;">
-                                <div style="display:inline-block; border: 2px solid #000; padding: 6px; border-radius: 4px;">
-                                    <img src="assets/logo.png" alt="Logo" style="max-height: 80px; display: block; object-fit: contain;">
+                    <div class="cover-outer">
+                        <div class="cover-inner">
+                            <div>
+                                <!-- Top Classification Bar -->
+                                <div style="display:flex; justify-content:space-between; font-size:7.8pt; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; border-bottom:1px solid #000; padding-bottom:6px; margin-bottom:14mm;">
+                                    <span>Official Management Report</span>
+                                    <span>Confidential • Internal Use Only</span>
+                                </div>
+
+                                <!-- Monochrome Logo -->
+                                <div class="bw-logo">
+                                    <img src="assets/logo.png" alt="GSCS Logo">
+                                </div>
+
+                                <!-- Institution Title -->
+                                <div style="font-size:14.5pt; font-weight:800; line-height:1.35; margin-bottom:4px; color:#000;">
+                                    සීමා රහිත ගලපිටියාගම සකසුරුවම් හා ණය ගනුදෙනු පිළිබඳ සමුපකාර සමිතිය
+                                </div>
+                                <div style="font-size:9.5pt; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:#222;">
+                                    GALAPITIYAGAMA SANASA CO-OPERATIVE SOCIETY LTD.
+                                </div>
+                                <div style="font-size:8.5pt; font-weight:600; color:#444; margin-top:3px;">
+                                    Loan Management &amp; Recovery Division
+                                </div>
+
+                                <!-- Main Report Title Banner -->
+                                <div class="cover-title-banner">
+                                    <div style="font-size:19pt; font-weight:800; letter-spacing:0.3px; margin-bottom:6px; color:#000;">
+                                        මාසික ණය ප්‍රගති වාර්තාව
+                                    </div>
+                                    <div style="font-size:11.5pt; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#111;">
+                                        MONTHLY LOAN PROGRESS &amp; RECOVERY REPORT
+                                    </div>
+                                </div>
+
+                                <!-- Reporting Period Only -->
+                                <div style="margin-top: 16mm; font-size: 12pt; font-weight: 700; color: #000;">
+                                    වාර්තාගත කාලපරිච්ඡේදය: <span id="covMonthText" style="text-decoration: underline; text-underline-offset: 4px;">2026 අගෝස්තු මාසය</span>
                                 </div>
                             </div>
 
-                            <!-- Header Emblem / Institution Title -->
-                            <div style="font-size:14pt; font-weight:bold; line-height:1.3; text-transform:uppercase; margin-bottom:6px">
-                                සීමා රහිත ගලපිටියාගම සකසුරුවම් හා ණය ගනුදෙනු පිළිබඳ සමූපකාර සමිතිය
-                            </div>
-                            <div style="font-size:10pt; font-weight:bold; text-transform:uppercase; letter-spacing:1px; margin-bottom:20mm">
-                                GALAPITIYAGAMA SANASA CO-OPERATIVE SOCIETY
-                            </div>
-
-                            <div style="border-top:2px solid #000; border-bottom:2px solid #000; padding:15px 10px; margin:20mm 0">
-                                <div class="bw-title" style="font-size:18pt; margin-bottom:8px">
-                                    මාසික ණය ප්‍රගති වාර්තාව
+                            <!-- Cover Footer -->
+                            <div style="border-top:1.5px solid #000; padding-top:10px; font-size:8.5pt;">
+                                <div style="display:flex; justify-content:space-between; text-align:left; margin-bottom:8px;">
+                                    <div>
+                                        <strong>Submitted to:</strong><br>
+                                        Board of Directors &amp; General Management
+                                    </div>
+                                    <div style="text-align:right;">
+                                        <strong>Prepared by:</strong><br>
+                                        Loan Management &amp; Recovery Division
+                                    </div>
                                 </div>
-                                <div class="bw-subtitle" style="font-size:12pt; margin-bottom:0">
-                                    MONTHLY LOAN PROGRESS REPORT
+                                <div style="font-size:7.8pt; color:#333; border-top:1px dashed #666; padding-top:6px;">
+                                    Generated by Automated Loan Recovery Management System (LRMS)
                                 </div>
-                            </div>
-
-                            <div style="font-size:12pt; font-weight:bold; margin-top:10mm">
-                                වාර්තාගත කාලපරිච්ඡේදය: <span id="covMonthText" style="text-decoration:underline">2026 අගෝස්තු මාසය</span>
-                            </div>
-                        </div>
-
-                        <!-- Footer Details -->
-                        <div style="border-top:1px solid #000; padding-top:15px; font-size:10pt">
-                            <div style="display:flex; justify-content:space-between; text-align:left">
-                                <div>
-                                    <strong>Submitted by:</strong><br>
-                                    Loan Management and Recovery Division
-                                </div>
-                                <div style="text-align:right">
-                                    <strong>System:</strong><br>
-                                    Loan Recovery Management System (LRMS)
-                                </div>
-                            </div>
-                            <div style="margin-top:15px; font-size:9pt; font-style:italic">
-                                Generated by Automated Loan Recovery Management System (LRMS).
                             </div>
                         </div>
                     </div>
@@ -439,264 +720,411 @@
 
                 <!-- ════════════════ PAGE 2: NPL STATEMENT & PROVISION STATEMENT ════════════════ -->
                 <div class="print-page">
-                    <div class="bw-title">කල්පසු අඩමාන ණය වෙන් කිරීමේ ලේඛනය සහ මූල්‍ය අවදානම් විශ්ලේෂණය</div>
-                    <div class="bw-subtitle" id="p2SubTitle">මාසයේ ආරම්භය සහ අවසානය සංසන්දනාත්මක වාර්තාව</div>
+                    <div class="print-page-body">
+                        <!-- Running Header -->
+                        <div class="page-running-header">
+                            <div>
+                                <div class="inst-name">සීමා රහිත ගලපිටියාගම ස.ණ.ස. සමිතිය</div>
+                                <div class="inst-sub">Galapitiyagama Sanasa Co-operative Society Ltd.</div>
+                            </div>
+                            <div class="doc-meta">
+                                <span class="sec-badge">Section 01 • Financial Risk &amp; NPL</span><br>
+                                <strong id="p2HeaderMonth">-</strong>
+                            </div>
+                        </div>
 
-                    <!-- Screenshot-Matching NPL Statement Table -->
-                    <table class="bw-table">
-                        <thead>
-                            <tr>
-                                <th style="width:35%; text-align:left">විස්තරය (Description)</th>
-                                <th style="text-align:right">මාසයේ ආරම්භය (LKR)</th>
-                                <th style="text-align:right">මාසයේ අවසානය (LKR)</th>
-                                <th style="text-align:right">වෙනස / ප්‍රගතිය (LKR)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>මුළු ණය මුදල (Total Loans)</strong></td>
-                                <td style="text-align:right" id="p2_start_gross">0.00</td>
-                                <td style="text-align:right" id="p2_end_gross">0.00</td>
-                                <td style="text-align:right; font-weight:bold" id="p2_var_gross">0.00</td>
-                            </tr>
-                            <tr>
-                                <td>කල් පසු ණය (මාස 6 සිට 12 දක්වා) [20%]</td>
-                                <td style="text-align:right" id="p2_start_6_12">0.00</td>
-                                <td style="text-align:right" id="p2_end_6_12">0.00</td>
-                                <td style="text-align:right" id="p2_var_6_12">0.00</td>
-                            </tr>
-                            <tr>
-                                <td>කල් පසු ණය (මාස 12 සිට 18 දක්වා) [50%]</td>
-                                <td style="text-align:right" id="p2_start_12_18">0.00</td>
-                                <td style="text-align:right" id="p2_end_12_18">0.00</td>
-                                <td style="text-align:right" id="p2_var_12_18">0.00</td>
-                            </tr>
-                            <tr>
-                                <td>කල් පසු ණය (මාස 18ට වැඩි) [100%]</td>
-                                <td style="text-align:right" id="p2_start_18p">0.00</td>
-                                <td style="text-align:right" id="p2_end_18p">0.00</td>
-                                <td style="text-align:right" id="p2_var_18p">0.00</td>
-                            </tr>
-                            <tr style="font-weight:bold; background:#f5f5f5">
-                                <td>කල් පසු ණය එකතුව (Total Overdue)</td>
-                                <td style="text-align:right" id="p2_start_totOverdue">0.00</td>
-                                <td style="text-align:right" id="p2_end_totOverdue">0.00</td>
-                                <td style="text-align:right" id="p2_var_totOverdue">0.00</td>
-                            </tr>
-                            <tr>
-                                <td>අඩමාන ණය වෙන් කිරීම (NPL Provision)</td>
-                                <td style="text-align:right" id="p2_start_prov">(0.00)</td>
-                                <td style="text-align:right" id="p2_end_prov">(0.00)</td>
-                                <td style="text-align:right" id="p2_var_prov">0.00</td>
-                            </tr>
-                            <tr style="font-weight:bold; font-size:10.5pt; border-top:2px solid #000; border-bottom:2px double #000">
-                                <td>ශුද්ධ ණය ශේෂය (Net Loan Balance)</td>
-                                <td style="text-align:right" id="p2_start_net">0.00</td>
-                                <td style="text-align:right" id="p2_end_net">0.00</td>
-                                <td style="text-align:right" id="p2_var_net">0.00</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                        <div class="bw-title">කල්පසු අඩමාන ණය වෙන් කිරීමේ ලේඛනය සහ මූල්‍ය අවදානම් විශ්ලේෂණය</div>
+                        <div class="bw-subtitle" id="p2SubTitle">මාසයේ ආරම්භය සහ අවසානය සංසන්දනාත්මක වාර්තාව</div>
 
-                    <!-- Percentage Breakdown Table -->
-                    <div style="font-weight:bold; margin-top:15px; margin-bottom:5px">ප්‍රතිශතයන් පිළිබඳ විශ්ලේෂණය (NPL Ratios Analysis):</div>
-                    <table class="bw-table">
-                        <thead>
-                            <tr>
-                                <th style="text-align:left">කල්පසු ණය කාණ්ඩය</th>
-                                <th style="text-align:center">ආරම්භක ප්‍රතිශතය %</th>
-                                <th style="text-align:center">අවසාන ප්‍රතිශතය %</th>
-                                <th style="text-align:center">වෙනස %</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>කල් පසු ණය (මාස 6 සිට 12 දක්වා)</td>
-                                <td style="text-align:center" id="r_start_6_12">0.00%</td>
-                                <td style="text-align:center" id="r_end_6_12">0.00%</td>
-                                <td style="text-align:center" id="r_var_6_12">0.00%</td>
-                            </tr>
-                            <tr>
-                                <td>කල් පසු ණය (මාස 12 සිට 18 දක්වා)</td>
-                                <td style="text-align:center" id="r_start_12_18">0.00%</td>
-                                <td style="text-align:center" id="r_end_12_18">0.00%</td>
-                                <td style="text-align:center" id="r_var_12_18">0.00%</td>
-                            </tr>
-                            <tr>
-                                <td>කල් පසු ණය (මාස 18ට වැඩි)</td>
-                                <td style="text-align:center" id="r_start_18p">0.00%</td>
-                                <td style="text-align:center" id="r_end_18p">0.00%</td>
-                                <td style="text-align:center" id="r_var_18p">0.00%</td>
-                            </tr>
-                            <tr style="font-weight:bold; background:#f0f0f0">
-                                <td>සමස්ත කල් පසු ණය ප්‍රතිශතය (මාස 6 සිට ඉහළට)</td>
-                                <td style="text-align:center" id="r_start_tot">0.00%</td>
-                                <td style="text-align:center" id="r_end_tot">0.00%</td>
-                                <td style="text-align:center" id="r_var_tot">0.00%</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                        <!-- 4-Box Executive KPI Strip -->
+                        <div class="kpi-strip">
+                            <div class="kpi-card">
+                                <div class="kpi-label">මුළු ණය (Gross Loans)</div>
+                                <div class="kpi-value" id="kpi_gross">0.00</div>
+                                <div class="kpi-sub">වෙනස: <strong id="kpi_gross_var">0.00</strong></div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-label">මුළු කල්පසු (Total Overdue)</div>
+                                <div class="kpi-value" id="kpi_overdue">0.00</div>
+                                <div class="kpi-sub">NPL අනුපාතය: <strong id="kpi_overdue_pct">0.00%</strong></div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-label">අඩමාන වෙන්කිරීම (Provision)</div>
+                                <div class="kpi-value" id="kpi_prov">0.00</div>
+                                <div class="kpi-sub">වෙනස: <strong id="kpi_prov_var">0.00</strong></div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-label">ශුද්ධ ණය ශේෂය (Net Loans)</div>
+                                <div class="kpi-value" id="kpi_net">0.00</div>
+                                <div class="kpi-sub">වෙනස: <strong id="kpi_net_var">0.00</strong></div>
+                            </div>
+                        </div>
 
-                    <!-- Top High-Risk Overdue Loans Exposure Table -->
-                    <div style="font-weight:bold; margin-top:15px; margin-bottom:5px">වැඩිම කල්පසු ශේෂ සහිත අවදානම් ණයගැතියන් (Top High-Risk Overdue Loans - by Arrears):</div>
-                    <table class="bw-table">
-                        <thead>
-                            <tr>
-                                <th style="width:6%; text-align:center">#</th>
-                                <th style="width:18%">ගිණුම් අංකය</th>
-                                <th style="width:26%">ණයගැතියාගේ නම</th>
-                                <th style="width:18%">ණය කාණ්ඩය</th>
-                                <th style="width:18%; text-align:right">ණය මුදල (LKR)</th>
-                                <th style="width:14%; text-align:center">තත්ත්වය</th>
-                            </tr>
-                        </thead>
-                        <tbody id="p2HighRiskBody">
-                            <tr><td colspan="6" style="text-align:center; font-style:italic">අවදානම් ණයගැතියන් වාර්තා වී නොමැත.</td></tr>
-                        </tbody>
-                    </table>
+                        <!-- Section 1.1: NPL Statement Table -->
+                        <div class="section-heading">
+                            <span>1.1 කල්පසු අඩමාන ණය වෙන් කිරීමේ ලේඛනය</span>
+                            <span class="en-tag">NPL &amp; Provision Statement</span>
+                        </div>
+                        <table class="bw-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:38%; text-align:left">විස්තරය (Description)</th>
+                                    <th style="text-align:right">මාසයේ ආරම්භය (LKR)</th>
+                                    <th style="text-align:right">මාසයේ අවසානය (LKR)</th>
+                                    <th style="text-align:right">වෙනස / ප්‍රගතිය (LKR)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>මුළු ණය මුදල (Total Gross Loans)</strong></td>
+                                    <td style="text-align:right" id="p2_start_gross">0.00</td>
+                                    <td style="text-align:right" id="p2_end_gross">0.00</td>
+                                    <td style="text-align:right; font-weight:bold" id="p2_var_gross">0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>කල් පසු ණය (මාස 6 සිට 12 දක්වා) [20%]</td>
+                                    <td style="text-align:right" id="p2_start_6_12">0.00</td>
+                                    <td style="text-align:right" id="p2_end_6_12">0.00</td>
+                                    <td style="text-align:right" id="p2_var_6_12">0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>කල් පසු ණය (මාස 12 සිට 18 දක්වා) [50%]</td>
+                                    <td style="text-align:right" id="p2_start_12_18">0.00</td>
+                                    <td style="text-align:right" id="p2_end_12_18">0.00</td>
+                                    <td style="text-align:right" id="p2_var_12_18">0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>කල් පසු ණය (මාස 18ට වැඩි) [100%]</td>
+                                    <td style="text-align:right" id="p2_start_18p">0.00</td>
+                                    <td style="text-align:right" id="p2_end_18p">0.00</td>
+                                    <td style="text-align:right" id="p2_var_18p">0.00</td>
+                                </tr>
+                                <tr class="row-subtotal">
+                                    <td>කල් පසු ණය එකතුව (Total Overdue)</td>
+                                    <td style="text-align:right" id="p2_start_totOverdue">0.00</td>
+                                    <td style="text-align:right" id="p2_end_totOverdue">0.00</td>
+                                    <td style="text-align:right" id="p2_var_totOverdue">0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>අඩමාන ණය වෙන් කිරීම (NPL Provision)</td>
+                                    <td style="text-align:right" id="p2_start_prov">(0.00)</td>
+                                    <td style="text-align:right" id="p2_end_prov">(0.00)</td>
+                                    <td style="text-align:right" id="p2_var_prov">0.00</td>
+                                </tr>
+                                <tr class="row-grandtotal">
+                                    <td>ශුද්ධ ණය ශේෂය (Net Loan Balance)</td>
+                                    <td style="text-align:right" id="p2_start_net">0.00</td>
+                                    <td style="text-align:right" id="p2_end_net">0.00</td>
+                                    <td style="text-align:right" id="p2_var_net">0.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Section 1.2: Percentage Breakdown Table -->
+                        <div class="section-heading">
+                            <span>1.2 ප්‍රතිශතයන් පිළිබඳ විශ්ලේෂණය</span>
+                            <span class="en-tag">NPL Ratios Analysis</span>
+                        </div>
+                        <table class="bw-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left">කල්පසු ණය කාණ්ඩය (Ageing Bucket)</th>
+                                    <th style="text-align:center">ආරම්භක ප්‍රතිශතය %</th>
+                                    <th style="text-align:center">අවසාන ප්‍රතිශතය %</th>
+                                    <th style="text-align:center">වෙනස %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>කල් පසු ණය (මාස 6 සිට 12 දක්වා)</td>
+                                    <td style="text-align:center" id="r_start_6_12">0.00%</td>
+                                    <td style="text-align:center" id="r_end_6_12">0.00%</td>
+                                    <td style="text-align:center" id="r_var_6_12">0.00%</td>
+                                </tr>
+                                <tr>
+                                    <td>කල් පසු ණය (මාස 12 සිට 18 දක්වා)</td>
+                                    <td style="text-align:center" id="r_start_12_18">0.00%</td>
+                                    <td style="text-align:center" id="r_end_12_18">0.00%</td>
+                                    <td style="text-align:center" id="r_var_12_18">0.00%</td>
+                                </tr>
+                                <tr>
+                                    <td>කල් පසු ණය (මාස 18ට වැඩි)</td>
+                                    <td style="text-align:center" id="r_start_18p">0.00%</td>
+                                    <td style="text-align:center" id="r_end_18p">0.00%</td>
+                                    <td style="text-align:center" id="r_var_18p">0.00%</td>
+                                </tr>
+                                <tr class="row-subtotal">
+                                    <td>සමස්ත කල් පසු ණය ප්‍රතිශතය (මාස 6 සිට ඉහළට)</td>
+                                    <td style="text-align:center" id="r_start_tot">0.00%</td>
+                                    <td style="text-align:center" id="r_end_tot">0.00%</td>
+                                    <td style="text-align:center" id="r_var_tot">0.00%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Section 1.3: Top High-Risk Overdue Loans Exposure Table -->
+                        <div class="section-heading">
+                            <span>1.3 වැඩිම කල්පසු ශේෂ සහිත අවදානම් ණයගැතියන්</span>
+                            <span class="en-tag">Top High-Risk Overdue Loans</span>
+                        </div>
+                        <table class="bw-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:6%; text-align:center">#</th>
+                                    <th style="width:17%; text-align:left">ගිණුම් අංකය</th>
+                                    <th style="width:27%; text-align:left">ණයගැතියාගේ නම</th>
+                                    <th style="width:18%; text-align:left">ණය කාණ්ඩය</th>
+                                    <th style="width:18%; text-align:right">ණය මුදල (LKR)</th>
+                                    <th style="width:14%; text-align:center">තත්ත්වය</th>
+                                </tr>
+                            </thead>
+                            <tbody id="p2HighRiskBody">
+                                <tr><td colspan="6" style="text-align:center; font-style:italic">අවදානම් ණයගැතියන් වාර්තා වී නොමැත.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Running Footer -->
+                    <div class="page-running-footer">
+                        <span>Confidential — Internal Management Use Only | LRMS</span>
+                        <span>Printed: <span id="p2PrintDate">-</span> &nbsp;|&nbsp; <strong>Page 2 of 4</strong></span>
+                    </div>
                 </div>
 
                 <!-- ════════════════ PAGE 3: RECOVERY OPERATIONS SUMMARY ════════════════ -->
                 <div class="print-page">
-                    <div class="bw-title">මාසික ණය අයකරගැනීමේ මෙහෙයුම් ප්‍රගති වාර්තාව</div>
-                    <div class="bw-subtitle">පද්ධතිය මගින් ලබාගත් අයකරගැනීමේ ක්‍රියාමාර්ග පිළිබඳ විස්තරය</div>
+                    <div class="print-page-body">
+                        <!-- Running Header -->
+                        <div class="page-running-header">
+                            <div>
+                                <div class="inst-name">සීමා රහිත ගලපිටියාගම ස.ණ.ස. සමිතිය</div>
+                                <div class="inst-sub">Galapitiyagama Sanasa Co-operative Society Ltd.</div>
+                            </div>
+                            <div class="doc-meta">
+                                <span class="sec-badge">Section 02 • Recovery Operations</span><br>
+                                <strong id="p3HeaderMonth">-</strong>
+                            </div>
+                        </div>
 
-                    <!-- Operations Summary Table -->
-                    <table class="bw-table">
-                        <thead>
-                            <tr>
-                                <th style="width:30%; text-align:left">අයකරගැනීමේ මාධ්‍යය / ක්‍රියාමාර්ගය (Channel)</th>
-                                <th style="width:14%; text-align:center">සිදුකළ ප්‍රමාණය</th>
-                                <th style="text-align:left">ලබාගත් ප්‍රතිඵල, විස්තරය සහ ණයගැතියන්ගේ ලැයිස්තුව</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>දුරකථන ඇමතුම්/සබඳතා (Phone Calls)</strong></td>
-                                <td style="text-align:center; font-weight:bold" id="op_callsCount">0</td>
-                                <td>
-                                    <div>ලබාගත් පොරොන්දු වූ ගෙවීම් (Promises to Pay): <strong id="op_promisesCount">0</strong> ක් (මුළු වටිනාකම LKR <span id="op_promisesAmt">0.00</span>)</div>
-                                    <div id="op_callsCustList"></div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>ක්ෂේත්‍ර සංචාර (Field Visits)</strong></td>
-                                <td style="text-align:center; font-weight:bold" id="op_visitsCount">0</td>
-                                <td>
-                                    <div>ණයගැතියන් හමුවී සාකච්ඡා කර ලබාගත් ක්ෂේත්‍ර නිරීක්ෂණ වාර්තා</div>
-                                    <div id="op_visitsCustList"></div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>සිහිකැඳවීම් ලිපි (Reminder Letters)</strong></td>
-                                <td style="text-align:center; font-weight:bold" id="op_lettersCount">0</td>
-                                <td>
-                                    <div>තැපැල් මගින් යවන ලද සිහිකැඳවීම් ලිපි</div>
-                                    <div id="op_lettersCustList"></div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>එන්තරවාසි / Demand Notices</strong></td>
-                                <td style="text-align:center; font-weight:bold" id="op_demandCount">0</td>
-                                <td>
-                                    <div>නීතිමය පියවර ගැනීමට ප්‍රථම නිකුත් කළ අවසාන එන්තරවාසි නිවේදන</div>
-                                    <div id="op_demandCustList"></div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>ඩිජිටල් මතක් කිරීම් (SMS / WhatsApp)</strong></td>
-                                <td style="text-align:center; font-weight:bold" id="op_digitalCount">0</td>
-                                <td>
-                                    <div>SMS මතක් කිරීම්: <span id="op_smsCount">0</span> | WhatsApp පණිවිඩ: <span id="op_waCount">0</span></div>
-                                    <div id="op_digitalCustList"></div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                        <div class="bw-title">මාසික ණය අයකරගැනීමේ මෙහෙයුම් ප්‍රගති වාර්තාව</div>
+                        <div class="bw-subtitle">පද්ධතිය මගින් ලබාගත් අයකරගැනීමේ ක්‍රියාමාර්ග පිළිබඳ විස්තරය</div>
 
-                    <!-- Customer Promises Detail Table -->
-                    <div style="font-weight:bold; margin-top:15px; margin-bottom:5px">මාසය තුළ ලබාගත් ප්‍රධාන පොරොන්දු වූ ගෙවීම් (Promises to Pay Log):</div>
-                    <table class="bw-table">
-                        <thead>
-                            <tr>
-                                <th style="width:8%">#</th>
-                                <th style="width:20%">ගිණුම් අංකය</th>
-                                <th style="width:25%">ණයගැතියාගේ නම</th>
-                                <th>ක්‍රියාමාර්ගය / ප්‍රතිචාරය (Response & Promise Date)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="p3PromisesBody">
-                            <tr><td colspan="4" style="text-align:center; font-style:italic">දත්ත සටහන් වී නොමැත.</td></tr>
-                        </tbody>
-                    </table>
+                        <!-- 5-Box Operations Summary Strip -->
+                        <div class="kpi-strip-5">
+                            <div class="kpi-card" style="text-align:center;">
+                                <div class="kpi-label">දුරකථන ඇමතුම්</div>
+                                <div class="kpi-value" id="kpi_op_calls">0</div>
+                                <div class="kpi-sub">Phone Calls</div>
+                            </div>
+                            <div class="kpi-card" style="text-align:center;">
+                                <div class="kpi-label">ක්ෂේත්‍ර සංචාර</div>
+                                <div class="kpi-value" id="kpi_op_visits">0</div>
+                                <div class="kpi-sub">Field Visits</div>
+                            </div>
+                            <div class="kpi-card" style="text-align:center;">
+                                <div class="kpi-label">සිහිකැඳවීම් ලිපි</div>
+                                <div class="kpi-value" id="kpi_op_letters">0</div>
+                                <div class="kpi-sub">Letters</div>
+                            </div>
+                            <div class="kpi-card" style="text-align:center;">
+                                <div class="kpi-label">එන්තරවාසි</div>
+                                <div class="kpi-value" id="kpi_op_demand">0</div>
+                                <div class="kpi-sub">Demand Notices</div>
+                            </div>
+                            <div class="kpi-card" style="text-align:center;">
+                                <div class="kpi-label">SMS / WhatsApp</div>
+                                <div class="kpi-value" id="kpi_op_digital">0</div>
+                                <div class="kpi-sub">Digital Alerts</div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2.1: Operations Summary Table -->
+                        <div class="section-heading">
+                            <span>2.1 අයකරගැනීමේ මෙහෙයුම් සාරාංශය</span>
+                            <span class="en-tag">Recovery Channels Summary</span>
+                        </div>
+                        <table class="bw-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:28%; text-align:left">අයකරගැනීමේ මාධ්‍යය (Channel)</th>
+                                    <th style="width:12%; text-align:center">සිදුකළ ප්‍රමාණය</th>
+                                    <th style="text-align:left">ලබාගත් ප්‍රතිඵල, විස්තරය සහ ණයගැතියන්ගේ ලැයිස්තුව</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>දුරකථන ඇමතුම්/සබඳතා</strong><br><span style="font-size:7.5pt; color:#444;">Phone Calls</span></td>
+                                    <td style="text-align:center; font-weight:800; font-size:10pt !important;" id="op_callsCount">0</td>
+                                    <td>
+                                        <div>ලබාගත් පොරොන්දු වූ ගෙවීම් (Promises to Pay): <strong id="op_promisesCount">0</strong> ක් (මුළු වටිනාකම LKR <span id="op_promisesAmt">0.00</span>)</div>
+                                        <div id="op_callsCustList"></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>ක්ෂේත්‍ර සංචාර</strong><br><span style="font-size:7.5pt; color:#444;">Field Visits</span></td>
+                                    <td style="text-align:center; font-weight:800; font-size:10pt !important;" id="op_visitsCount">0</td>
+                                    <td>
+                                        <div>ණයගැතියන් හමුවී සාකච්ඡා කර ලබාගත් ක්ෂේත්‍ර නිරීක්ෂණ වාර්තා</div>
+                                        <div id="op_visitsCustList"></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>සිහිකැඳවීම් ලිපි</strong><br><span style="font-size:7.5pt; color:#444;">Reminder Letters</span></td>
+                                    <td style="text-align:center; font-weight:800; font-size:10pt !important;" id="op_lettersCount">0</td>
+                                    <td>
+                                        <div>තැපැල් මගින් යවන ලද සිහිකැඳවීම් ලිපි</div>
+                                        <div id="op_lettersCustList"></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>එන්තරවාසි නිවේදන</strong><br><span style="font-size:7.5pt; color:#444;">Demand Notices</span></td>
+                                    <td style="text-align:center; font-weight:800; font-size:10pt !important;" id="op_demandCount">0</td>
+                                    <td>
+                                        <div>නීතිමය පියවර ගැනීමට ප්‍රථම නිකුත් කළ අවසාන එන්තරවාසි නිවේදන</div>
+                                        <div id="op_demandCustList"></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>ඩිජිටල් මතක් කිරීම්</strong><br><span style="font-size:7.5pt; color:#444;">SMS / WhatsApp</span></td>
+                                    <td style="text-align:center; font-weight:800; font-size:10pt !important;" id="op_digitalCount">0</td>
+                                    <td>
+                                        <div>SMS මතක් කිරීම්: <strong id="op_smsCount">0</strong> &nbsp;|&nbsp; WhatsApp පණිවිඩ: <strong id="op_waCount">0</strong></div>
+                                        <div id="op_digitalCustList"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Section 2.2: Customer Promises Detail Table -->
+                        <div class="section-heading">
+                            <span>2.2 මාසය තුළ ලබාගත් ප්‍රධාන පොරොන්දු වූ ගෙවීම්</span>
+                            <span class="en-tag">Promises to Pay Log</span>
+                        </div>
+                        <table class="bw-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:6%; text-align:center">#</th>
+                                    <th style="width:18%; text-align:left">ගිණුම් අංකය</th>
+                                    <th style="width:26%; text-align:left">ණයගැතියාගේ නම</th>
+                                    <th style="text-align:left">ක්‍රියාමාර්ගය / ප්‍රතිචාරය (Response &amp; Promise Date)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="p3PromisesBody">
+                                <tr><td colspan="4" style="text-align:center; font-style:italic">දත්ත සටහන් වී නොමැත.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Running Footer -->
+                    <div class="page-running-footer">
+                        <span>Confidential — Internal Management Use Only | LRMS</span>
+                        <span>Printed: <span id="p3PrintDate">-</span> &nbsp;|&nbsp; <strong>Page 3 of 4</strong></span>
+                    </div>
                 </div>
 
                 <!-- ════════════════ PAGE 4: LEGAL ACTIONS & BOARD RECOMMENDATIONS ════════════════ -->
                 <div class="print-page">
-                    <div class="bw-title">නීතිමය ක්‍රියාමාර්ග සහ ඉදිරි යෝජනා</div>
-                    <div class="bw-subtitle">ණය අයකරගැනීමේ උපායමාර්ගික සැලසුම</div>
+                    <div class="print-page-body">
+                        <!-- Running Header -->
+                        <div class="page-running-header">
+                            <div>
+                                <div class="inst-name">සීමා රහිත ගලපිටියාගම ස.ණ.ස. සමිතිය</div>
+                                <div class="inst-sub">Galapitiyagama Sanasa Co-operative Society Ltd.</div>
+                            </div>
+                            <div class="doc-meta">
+                                <span class="sec-badge">Section 03 • Legal &amp; Compliance</span><br>
+                                <strong id="p4HeaderMonth">-</strong>
+                            </div>
+                        </div>
 
-                    <div style="font-weight:bold; margin-bottom:5px">නීතිමය පියවර ගෙන ඇති ණයගැතියන්ගේ ලැයිස්තුව (Legal Cases Summary):</div>
-                    <table class="bw-table">
-                        <thead>
+                        <div class="bw-title">නීතිමය ක්‍රියාමාර්ග, අවදානම් ගිණුම් සහ අනුමැතිය</div>
+                        <div class="bw-subtitle">ණය අයකරගැනීමේ උපායමාර්ගික සැලසුම සහ නීතිමය තත්ත්වය</div>
+
+                        <!-- Section 3.1: Legal Cases Summary -->
+                        <div class="section-heading">
+                            <span>3.1 නීතිමය පියවර ගෙන ඇති ණයගැතියන්ගේ ලැයිස්තුව</span>
+                            <span class="en-tag">Legal Cases Summary</span>
+                        </div>
+                        <table class="bw-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:6%; text-align:center">#</th>
+                                    <th style="width:18%; text-align:left">ගිණුම් අංකය</th>
+                                    <th style="width:26%; text-align:left">ණයගැතියාගේ නම</th>
+                                    <th style="width:20%; text-align:left">ණය කාණ්ඩය</th>
+                                    <th style="text-align:left">නීතිමය තත්ත්වය (Legal Status)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="p4LegalBody">
+                                <tr><td colspan="5" style="text-align:center; font-style:italic">නීතිමය පියවර ගත් ගිණුම් නොමැත.</td></tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Section 3.2: Demand Notices Issued This Month -->
+                        <div class="section-heading">
+                            <span>3.2 එන්තරවාසි / ඉල්ලුම් නිවේදන ලැබූ ණයගැතියන්</span>
+                            <span class="en-tag">Demand Notices Issued</span>
+                        </div>
+                        <table class="bw-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:6%; text-align:center">#</th>
+                                    <th style="width:18%; text-align:left">ගිණුම් අංකය</th>
+                                    <th style="width:32%; text-align:left">ණයගැතියාගේ නම</th>
+                                    <th style="width:22%; text-align:left">ණය කාණ්ඩය</th>
+                                    <th style="width:22%; text-align:center">නිවේදන දිනය</th>
+                                </tr>
+                            </thead>
+                            <tbody id="p4DemandBody">
+                                <tr><td colspan="5" style="text-align:center; font-style:italic">මෙම මාසය තුළ ඉල්ලුම් නිවේදන නිකුත් කරන ලද ගිණුම් නොමැත.</td></tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Section 3.3: High Risk Borrowers as of Month End -->
+                        <div class="section-heading">
+                            <span>3.3 මාසය අවසානයේ අවදානම් (High Risk) තත්ත්වයේ පැවති ණයගැතියන්</span>
+                            <span class="en-tag">High Risk Borrowers (Month End)</span>
+                        </div>
+                        <table class="bw-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:6%; text-align:center">#</th>
+                                    <th style="width:18%; text-align:left">ගිණුම් අංකය</th>
+                                    <th style="width:28%; text-align:left">ණයගැතියාගේ නම</th>
+                                    <th style="width:20%; text-align:left">ණය කාණ්ඩය</th>
+                                    <th style="width:16%; text-align:right">ණය මුදල / ශේෂය</th>
+                                    <th style="width:12%; text-align:center">තත්ත්වය</th>
+                                </tr>
+                            </thead>
+                            <tbody id="p4HighRiskMonthEndBody">
+                                <tr><td colspan="6" style="text-align:center; font-style:italic">මාසය අවසානයේ අවදානම් තත්ත්වයේ ණයගැතියන් නොමැත.</td></tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Formal Dual Sign-off Section -->
+                        <table class="sig-grid">
                             <tr>
-                                <th style="width:8%">#</th>
-                                <th style="width:20%">ගිණුම් අංකය</th>
-                                <th style="width:25%">ණයගැතියාගේ නම</th>
-                                <th style="width:20%">ණය කාණ්ඩය</th>
-                                <th>නීතිමය තත්ත්වය (Legal Status)</th>
+                                <td>
+                                    <div class="sig-line"></div>
+                                    <div class="sig-title">Loan Management Officer</div>
+                                    <div class="sig-sub">සකස් කළේ / Prepared by</div>
+                                    <div class="sig-date">දිනය (Date): ........ / ........ / 20........</div>
+                                </td>
+                                <td>
+                                    <div class="sig-line"></div>
+                                    <div class="sig-title">Manager / Authorised Officer</div>
+                                    <div class="sig-sub">පරීක්ෂා කර අනුමත කළේ / Checked &amp; Approved by</div>
+                                    <div class="sig-date">දිනය (Date): ........ / ........ / 20........</div>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody id="p4LegalBody">
-                            <tr><td colspan="5" style="text-align:center; font-style:italic">නීතිමය පියවර ගත් ගිණුම් නොමැත.</td></tr>
-                        </tbody>
-                    </table>
+                        </table>
+                    </div>
 
-                    <!-- Demand Notices Issued This Month -->
-                    <div style="font-weight:bold; margin-top:18px; margin-bottom:5px">එන්තරවාසි / ඉල්ලුම් නිවේදන ලැබූ ණයගැතියන් (Demand Notices Issued - This Month):</div>
-                    <table class="bw-table">
-                        <thead>
-                            <tr>
-                                <th style="width:6%; text-align:center">#</th>
-                                <th style="width:20%">ගිණුම් අංකය</th>
-                                <th style="width:30%">ණයගැතියාගේ නම</th>
-                                <th style="width:20%">ණය කාණ්ඩය</th>
-                                <th style="width:24%">නිවේදන දිනය</th>
-                            </tr>
-                        </thead>
-                        <tbody id="p4DemandBody">
-                            <tr><td colspan="5" style="text-align:center; font-style:italic">මෙම මාසය තුළ ඉල්ලුම් නිවේදන නිකුත් කරන ලද ගිණුම් නොමැත.</td></tr>
-                        </tbody>
-                    </table>
-
-                    <!-- High Risk Borrowers as of Month End -->
-                    <div style="font-weight:bold; margin-top:18px; margin-bottom:5px">මාසය අවසාන වන විටත් අවදානම් (High Risk) තත්ත්වයේ පැවති ණයගැතියන්ගේ ලැයිස්තුව (High Risk Borrowers List - Month End):</div>
-                    <table class="bw-table">
-                        <thead>
-                            <tr>
-                                <th style="width:6%; text-align:center">#</th>
-                                <th style="width:20%">ගිණුම් අංකය</th>
-                                <th style="width:28%">ණයගැතියාගේ නම</th>
-                                <th style="width:20%">ණය කාණ්ඩය</th>
-                                <th style="width:14%; text-align:right">ණය මුදල / ශේෂය</th>
-                                <th style="width:12%; text-align:center">තත්ත්වය</th>
-                            </tr>
-                        </thead>
-                        <tbody id="p4HighRiskMonthEndBody">
-                            <tr><td colspan="6" style="text-align:center; font-style:italic">මාසය අවසානයේ අවදානම් තත්ත්වයේ ණයගැතියන් නොමැත.</td></tr>
-                        </tbody>
-                    </table>
-
-                    <!-- Signatures Section -->
-                    <table class="sig-table" style="margin-top: 25mm !important;">
-                        <tr>
-                            <td style="width:100%; text-align:center; vertical-align:top">
-                                <div class="sig-line" style="width: 220px !important;"></div>
-                                <div class="sig-title">Loan Management Officer</div>
-                                <div class="sig-sub">Prepared by</div>
-                            </td>
-                        </tr>
-                    </table>
+                    <!-- Running Footer -->
+                    <div class="page-running-footer">
+                        <span>Confidential — Internal Management Use Only | LRMS</span>
+                        <span>Printed: <span id="p4PrintDate">-</span> &nbsp;|&nbsp; <strong>Page 4 of 4</strong></span>
+                    </div>
                 </div>
 
             </div>
@@ -841,14 +1269,33 @@
             updatePrintBookletPreview();
         }
 
+        async function printReportBooklet() {
+            await updatePrintBookletPreview();
+            window.print();
+        }
+
         async function updatePrintBookletPreview() {
             const m = document.getElementById('reportMonth').value || currentReportMonth;
             const [y, mon] = m.split('-');
             const dateObj = new Date(parseInt(y), parseInt(mon) - 1, 1);
             const monthNameSinhala = dateObj.toLocaleString('si-LK', { month: 'long', year: 'numeric' });
-            
-            document.getElementById('covMonthText').innerText = monthNameSinhala || (y + ' ' + mon);
-            document.getElementById('p2SubTitle').innerText = `${monthNameSinhala} - සංසන්දනාත්මක මූල්‍ය අවදානම් ලේඛනය`;
+            const displayMonth = monthNameSinhala || (y + ' ' + mon);
+            const todayStr = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit' });
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = val;
+            };
+
+            setText('covMonthText', displayMonth);
+            setText('covGeneratedDate', todayStr);
+            setText('p2HeaderMonth', displayMonth);
+            setText('p3HeaderMonth', displayMonth);
+            setText('p4HeaderMonth', displayMonth);
+            setText('p2PrintDate', todayStr);
+            setText('p3PrintDate', todayStr);
+            setText('p4PrintDate', todayStr);
+            setText('p2SubTitle', `${displayMonth} - සංසන්දනාත්මක මූල්‍ය අවදානම් ලේඛනය`);
 
             // 1. Fill NPL Statement Values
             const sGross = parseFloat(document.getElementById('start_totalLoans').value) || 0;
@@ -900,6 +1347,16 @@
             document.getElementById('p2_start_net').innerText = fmt(sNet);
             document.getElementById('p2_end_net').innerText   = fmt(eNet);
             document.getElementById('p2_var_net').innerText   = fmtVar(sNet, eNet);
+
+            // Page 2 Executive KPI Cards
+            setText('kpi_gross', 'LKR ' + fmt(eGross));
+            setText('kpi_gross_var', fmtVar(sGross, eGross));
+            setText('kpi_overdue', 'LKR ' + fmt(eTotOverdue));
+            setText('kpi_overdue_pct', eGross > 0 ? ((eTotOverdue / eGross) * 100).toFixed(2) + '%' : '0.00%');
+            setText('kpi_prov', 'LKR ' + fmt(eProv));
+            setText('kpi_prov_var', fmtVar(sProv, eProv));
+            setText('kpi_net', 'LKR ' + fmt(eNet));
+            setText('kpi_net_var', fmtVar(sNet, eNet));
 
             // Ratios
             const getPct = (part, total) => total > 0 ? ((part / total) * 100).toFixed(2) + '%' : '0.00%';
@@ -1054,6 +1511,12 @@
                 document.getElementById('op_smsCount').innerText      = sms;
                 document.getElementById('op_waCount').innerText       = wa;
 
+                setText('kpi_op_calls', calls);
+                setText('kpi_op_visits', visits);
+                setText('kpi_op_letters', letters);
+                setText('kpi_op_demand', demand);
+                setText('kpi_op_digital', sms + wa);
+
                 // Populate Promises Table on Page 3
                 const p3Body = document.getElementById('p3PromisesBody');
                 if (p3Body) {
@@ -1097,8 +1560,8 @@
                 }
 
                 const renderCustLabels = (arr) => {
-                    if (arr.length === 0) return `<div style="font-size:8pt; color:#64748b; margin-top:3px; font-style:italic">අදාළ ණයගැතියන් නොමැත.</div>`;
-                    return `<div style="font-size:8pt; color:#1e1b4b; margin-top:4px; font-weight:600; line-height:1.35">ණයගැතියන් (${arr.length}): ${arr.join(', ')}</div>`;
+                    if (arr.length === 0) return `<div style="font-size:7.8pt; color:#555555; margin-top:3px; font-style:italic">අදාළ ණයගැතියන් නොමැත.</div>`;
+                    return `<div style="font-size:7.8pt; color:#000000; margin-top:4px; font-weight:600; line-height:1.35">ණයගැතියන් (${arr.length}): ${arr.join(', ')}</div>`;
                 };
 
                 const elCalls = document.getElementById('op_callsCustList');

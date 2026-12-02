@@ -991,6 +991,9 @@ async function loginUser(username, password) {
         if (normalizedUsername === 'nisansala' && password === '102030') {
             return { username: 'Nisansala', name: 'Nisansala', role: 'user' };
         }
+        if (normalizedUsername === 'kawishka' && password === '102030') {
+            return { username: 'Kawishka', name: 'Kawishka', role: 'user' };
+        }
 
         const allUsers = await window.db.getAll("users");
         const user = allUsers.find(u => (u.username || '').toLowerCase() === normalizedUsername);
@@ -1032,6 +1035,16 @@ async function ensureDefaultAdmin() {
                 role: "user"
             });
             console.log("Default user Nisansala created in IndexedDB.");
+        }
+        if (!users.some(u => (u.username || '').toLowerCase() === 'kawishka')) {
+            await window.db.add("users", {
+                id: "user-kawishka-id",
+                name: "Kawishka",
+                username: "Kawishka",
+                password: "102030",
+                role: "user"
+            });
+            console.log("Default user Kawishka created in IndexedDB.");
         }
     } catch (e) {
         console.warn("Failed to check/create default admin:", e);

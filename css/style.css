@@ -147,9 +147,9 @@ body > * {
    MODERN ROYAL BLUE LEFT SIDEBAR NAVIGATION
    ===================================================== */
 .modern-top-nav {
-    background: linear-gradient(180deg, #2563eb 0%, #1e40af 100%);
-    border-right: none;
-    box-shadow: 4px 0 24px rgba(30, 64, 175, 0.12);
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    box-shadow: 2px 0 12px rgba(15, 23, 42, 0.03);
     position: relative;
     width: 248px;
     min-width: 248px;
@@ -158,7 +158,7 @@ body > * {
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    color: #ffffff;
+    color: #111827;
 }
 
 .nav-container {
@@ -180,7 +180,7 @@ body > * {
     cursor: pointer;
     text-decoration: none;
     padding: 4px 8px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid #f1f5f9;
     flex-shrink: 0;
 }
 
@@ -191,8 +191,8 @@ body > * {
     background: #ffffff;
     border-radius: 12px;
     padding: 6px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
-    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e5e7eb;
 }
 
 .logo-wrapper img {
@@ -215,32 +215,32 @@ body > * {
 .nav-brand {
     font-size: 1.15rem;
     font-weight: 800;
-    color: #ffffff;
+    color: #111827;
     letter-spacing: -0.02em;
 }
 
 .system-name {
     font-size: 0.68rem;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.8);
+    color: #64748b;
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
 
 .powered-by {
     font-size: 0.58rem;
-    color: rgba(255, 255, 255, 0.65);
+    color: #94a3b8;
     margin-top: 1px;
 }
 
 .power-glow {
-    color: #a7f3d0;
+    color: #16a34a;
     font-weight: 700;
     transition: var(--transition);
 }
 
 .nav-logo:hover .power-glow {
-    text-shadow: 0 0 8px rgba(79, 70, 229, 0.5);
+    text-shadow: 0 0 8px rgba(22, 163, 74, 0.25);
 }
 
 /* Nav links styling - Vertical Clean Sidebar List */
@@ -266,8 +266,8 @@ body > * {
     align-items: center;
     gap: 12px;
     padding: 10px 14px;
-    border-radius: 12px;
-    color: rgba(255, 255, 255, 0.82);
+    border-radius: 10px;
+    color: #475569;
     font-weight: 600;
     font-size: 0.85rem;
     text-decoration: none;
@@ -280,32 +280,32 @@ body > * {
 }
 
 .nav-links .nav-link:hover {
-    background: rgba(255, 255, 255, 0.12);
-    color: #ffffff;
+    background: #f1f5f9;
+    color: #111827;
     border-color: transparent;
     transform: translateX(2px);
 }
 
 .nav-links .nav-link.active {
-    background: rgba(255, 255, 255, 0.2);
+    background: linear-gradient(195deg, #27272a 0%, #18181b 100%);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    border: 1px solid #18181b;
     font-weight: 700;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 12px rgba(24, 24, 27, 0.2);
 }
 
 .nav-links .nav-link svg,
 .nav-links .nav-link i {
     width: 18px !important;
     height: 18px !important;
-    color: rgba(255, 255, 255, 0.78);
+    color: #64748b;
     transition: var(--transition);
     flex-shrink: 0;
 }
 
 .nav-links .nav-link:hover svg,
 .nav-links .nav-link:hover i {
-    color: #ffffff;
+    color: #111827;
 }
 
 .nav-links .nav-link.active svg,
@@ -320,7 +320,7 @@ body > * {
     justify-content: flex-start;
     gap: 12px;
     padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid #f1f5f9;
     flex-shrink: 0;
 }
 
@@ -351,10 +351,10 @@ body > * {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: #ffffff;
-    color: #2563eb;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: #f8fafc;
+    color: #18181b;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -363,8 +363,9 @@ body > * {
 }
 
 .nav-circle-btn:hover {
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: #18181b;
+    color: #ffffff;
+    border-color: #18181b;
     transform: translateY(-1px);
 }
 
