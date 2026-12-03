@@ -86,7 +86,7 @@ async function initDashboardCharts() {
             if (window.myStatusChart) window.myStatusChart.destroy();
             window.myStatusChart = new Chart(ctx, {
                 type: 'doughnut',
-                data: { labels: Object.keys(statusCounts), datasets: [{ data: Object.values(statusCounts), backgroundColor: ['#2563eb', '#f5b041', '#ef4444', '#60a5fa', '#10b981'] }] },
+                data: { labels: Object.keys(statusCounts), datasets: [{ data: Object.values(statusCounts), backgroundColor: ['#6C3BF5', '#F4C430', '#F78F5E', '#45C4E0', '#10B981'], borderWidth: 0 }] },
                 options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
             });
         }
@@ -98,7 +98,7 @@ async function initDashboardCharts() {
             if (window.myCatChart) window.myCatChart.destroy();
             window.myCatChart = new Chart(catCtx, {
                 type: 'bar',
-                data: { labels: Object.keys(catCounts), datasets: [{ label: 'Customers', data: Object.values(catCounts), backgroundColor: '#2563eb', borderRadius: 6 }] },
+                data: { labels: Object.keys(catCounts), datasets: [{ label: 'Customers', data: Object.values(catCounts), backgroundColor: '#6C3BF5', borderRadius: 8 }] },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
             });
         }

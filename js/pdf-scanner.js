@@ -1,7 +1,293 @@
-// js/pdf-scanner.js v2.7
+// js/pdf-scanner.js v3.0
 
 if (typeof pdfjsLib !== 'undefined') {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+}
+
+// ── Sinhala FM Font → Unicode → English (Romanized) Name Converter ────────────
+const FM_INDICATOR_REGEX = /[\u0080-\u024F\u2013-\u203A;=+%*|<>{}\[\]\\~`]|(?:^|\s)\.[a-zA-Z]|f\.a|,[dsa]\b|l=/;
+const SINHALA_UNICODE_REGEX = /[\u0D80-\u0DFF]/;
+
+function isFMSinhala(str) {
+    if (!str) return false;
+    const s = String(str).trim();
+    if (!s || SINHALA_UNICODE_REGEX.test(s)) return false;
+    if (FM_INDICATOR_REGEX.test(s)) return true;
+    // Also catch short FM-only names/initials with no special chars (e.g. "B tï ohdj;s" or "r;akdhl")
+    const fmWords = s.split(/\s+/);
+    const fmInitialTokens = new Set(['ta', 'tï', 'tka', 'ms', 'mS', 'B', 'ví', 'vns', 'vs', 'á', 'gS', 'ä', 'fla', 'wd¾', 't,a', 'tia', 'fca', 'whs', 'cs', 'tÉ']);
+    return fmWords.some(w => fmInitialTokens.has(w));
+}
+
+function fmToSinhalaUnicode(text) {
+    if (!text) return '';
+    let s = String(text).trim();
+
+    // Remove trailing apostrophe (FM period) and convert mid-name apostrophes (initials separator) to ". "
+    s = s.replace(/'+$/g, '');
+    s = s.replace(/([a-zA-Z\u0080-\u024F])'+([a-zA-Z\u0080-\u024F])/g, '$1. $2');
+    s = s.replace(/'/g, '.');
+
+    // Handle "f¾" mistyped/OCR'd for "රේ"
+    s = s.replace(/f¾/g, 'රේ');
+
+    // Handle Sanyaka prefix backtick (`) before consonants or pre-composed glyphs
+    s = s.replace(/`o/g, 'ඳ');
+    s = s.replace(/`ÿ/g, 'ඳු');
+    s = s.replace(/`È/g, 'ඳි');
+    s = s.replace(/`\./g, 'ඟ');
+    s = s.replace(/`v/g, 'ඬ');
+    s = s.replace(/`n/g, 'ඹ');
+    s = s.replace(/`c/g, 'ඦ');
+    s = s.replace(/\|/g, 'ඳ');
+
+    // Handle "f" (kombuwa ෙ) before a halant pre-composed glyph -> base consonant + ේ
+    const fHalantMap = {
+        'í': 'බේ',
+        'Ê': 'ජේ',
+        'É': 'චේ',
+        'ï': 'මේ',
+        'õ': 'වේ',
+        'â': 'ඩේ'
+    };
+    s = s.replace(/f([íÊÉïõâ])/g, (_, ch) => fHalantMap[ch] || ('f' + ch));
+
+    // Handle "ft" -> ඓ
+    s = s.replace(/ft/g, 'ඓ');
+
+    // Handle "f" (kombuwa ෙ) + consonant/cluster + vowel modifier (d/a/!)
+    // First, move ispilla (s/S) after rakaransaya (%) when it precedes % (e.g. "ls%" -> "l%s", "YS%" -> "Y%S")
+    s = s.replace(/([lL\.>pPcC\[\{gGvVK;:oOkmMnNuhr,jYIsy<\*])([sS])%/g, '$1%$2');
+
+    // Handle "f" before consonant + optional (% or H) + optional (da | d | a | !)
+    const fmConsonant = '(?:CI|ඳ|ඟ|ඬ|ඹ|ඦ|[lL\\.>pPcC\\[\\{gGvVK;:oOkmMnNuhr,jYIsy<\\*])(?:%|H)?';
+    const kombuRegex = new RegExp(`f(${fmConsonant})(da|d|a|!)`, 'g');
+    s = s.replace(kombuRegex, (_, cons, mod) => {
+        if (mod === 'da') return cons + 'ෝ';
+        if (mod === 'd')  return cons + 'ො';
+        if (mod === 'a')  return cons + 'ේ';
+        if (mod === '!')  return cons + 'ෞ';
+        return cons + 'ෙ';
+    });
+    const kombuSimpleRegex = new RegExp(`f(${fmConsonant})`, 'g');
+    s = s.replace(kombuSimpleRegex, '$1ෙ');
+
+    // Multi-char vowels & special ligatures
+    const multiMap = [
+        ['wd', 'ආ'], ['wE', 'ඈ'], ['we', 'ඇ'], ['w', 'අ'],
+        ['W!', 'ඌ'], ['W', 'උ'],
+        ['ta', 'ඒ'], ['t', 'එ'],
+        ['Ta', 'ඕ'], ['T!', 'ඖ'], ['T', 'ඔ'],
+        ['CI', 'ක්\u200dෂ'],
+        ['´', 'ඕ']
+    ];
+    for (const [k, v] of multiMap) {
+        s = s.split(k).join(v);
+    }
+
+    // Pre-composed FM glyphs
+    const precomposedMap = {
+        'á': 'ටි', 'à': 'ටී',
+        'ä': 'ඩි', 'ã': 'ඩී',
+        'É': 'ච්', 'Ñ': 'චි', 'Ò': 'චී',
+        'Ê': 'ජ්', 'ð': 'ජි', 'Ô': 'ජී', 'Ë': 'ජී',
+        'È': 'දි', 'Þ': 'දා', 'ÿ': 'දු', '¥': 'දූ', 'ø': 'ද්\u200dර', 'â': 'ඩ්',
+        '÷': 'ඳු', 'Õ': 'ඟ',
+        'í': 'බ්', 'ì': 'බි', 'î': 'බී',
+        'ï': 'ම්', 'ñ': 'මි', 'ò': 'මී', 'ó': 'මී',
+        'õ': 'ව්', 'ú': 'වි', 'ù': 'වී', 'ü': 'ව්',
+        'Í': 'රී', 'ß': 'රි',
+        '‚': 'ණි', 'Œ': 'ණී',
+        '¨': 'ලු', '¿': 'ළු', 'Z': 'ළු'
+    };
+
+    // Single FM consonants & vowel signs
+    const charMap = {
+        'l': 'ක', 'L': 'ඛ', '.': 'ග', '>': 'ඝ',
+        'p': 'ච', 'P': 'ඡ', 'c': 'ජ', 'C': 'ඣ', '[': 'ඤ', '{': 'ඥ',
+        'g': 'ට', 'G': 'ඨ', 'v': 'ඩ', 'V': 'ඪ', 'K': 'ණ',
+        ';': 'ත', ':': 'ථ', 'o': 'ද', 'O': 'ධ', 'k': 'න',
+        'm': 'ප', 'M': 'ඵ', 'n': 'බ', 'N': 'භ', 'u': 'ම',
+        'h': 'ය', 'r': 'ර', ',': 'ල', 'j': 'ව',
+        'Y': 'ශ', 'I': 'ෂ', 'i': 'ස', 'y': 'හ', '<': 'ළ', '*': 'ෆ',
+        'd': 'ා', 'e': 'ැ', 'E': 'ෑ',
+        's': 'ි', 'S': 'ී',
+        'q': 'ු', '=': 'ු',
+        'Q': 'ූ', '+': 'ූ',
+        'D': 'ෘ',
+        'a': '්',
+        'x': 'ං',
+        'H': '්\u200dය',
+        '%': '්\u200dර',
+        '¾': 'ර්'
+    };
+
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (precomposedMap[ch]) out += precomposedMap[ch];
+        else if (charMap[ch])   out += charMap[ch];
+        else                    out += ch;
+    }
+    return out;
+}
+
+function sinhalaUnicodeToEnglish(unicodeStr) {
+    if (!unicodeStr) return '';
+
+    const initialWords = {
+        'ඒ': 'A.', 'බී': 'B.', 'සී': 'C.', 'ඩී': 'D.', 'ඩි': 'D.',
+        'ඊ': 'E.', 'එෆ්': 'F.', 'ජී': 'G.', 'ජි': 'G.', 'එච්': 'H.',
+        'අයි': 'I.', 'ජේ': 'J.', 'කේ': 'K.', 'එල්': 'L.', 'එම්': 'M.',
+        'එන්': 'N.', 'ඕ': 'O.', 'පී': 'P.', 'පි': 'P.', 'කිව්': 'Q.',
+        'ආර්': 'R.', 'එස්': 'S.', 'ටී': 'T.', 'ටි': 'T.', 'යූ': 'U.',
+        'වී': 'V.', 'වි': 'V.', 'ඩබ්ලිව්': 'W.', 'ඩබ්': 'W.', 'ඩබ්ලිව්.': 'W.',
+        'එක්ස්': 'X.', 'වයි': 'Y.', 'ඉසෙඩ්': 'Z.'
+    };
+
+    const indepVowels = {
+        'අ': 'a', 'ආ': 'a', 'ඇ': 'a', 'ඈ': 'a',
+        'ඉ': 'i', 'ඊ': 'ee', 'උ': 'u', 'ඌ': 'oo',
+        'ඍ': 'ru', 'එ': 'e', 'ඒ': 'e', 'ඓ': 'ai',
+        'ඔ': 'o', 'ඕ': 'o', 'ඖ': 'au'
+    };
+
+    const consonants = {
+        'ක': 'k', 'ඛ': 'kh', 'ග': 'g', 'ඝ': 'gh', 'ඞ': 'ng', 'ඟ': 'ng',
+        'ච': 'ch', 'ඡ': 'ch', 'ජ': 'j', 'ඣ': 'jh', 'ඤ': 'gn', 'ඥ': 'gn', 'ඦ': 'nj',
+        'ට': 't', 'ඨ': 'th', 'ඩ': 'd', 'ඪ': 'dh', 'ණ': 'n', 'ඬ': 'nd',
+        'ත': 'th', 'ථ': 'th', 'ද': 'd', 'ධ': 'dh', 'න': 'n', 'ඳ': 'nd',
+        'ප': 'p', 'ඵ': 'ph', 'බ': 'b', 'භ': 'bh', 'ම': 'm', 'ඹ': 'mb',
+        'ය': 'y', 'ර': 'r', 'ල': 'l', 'ව': 'w',
+        'ශ': 'sh', 'ෂ': 'sh', 'ස': 's', 'හ': 'h', 'ළ': 'l', 'ෆ': 'f'
+    };
+
+    const vowelSigns = {
+        'ා': 'a', 'ැ': 'a', 'ෑ': 'a',
+        'ි': 'i', 'ී': 'ee',
+        'ු': 'u', 'ූ': 'oo',
+        'ෘ': 'ru', 'ෲ': 'ru',
+        'ෙ': 'e', 'ේ': 'e', 'ෛ': 'ai',
+        'ො': 'o', 'ෝ': 'o', 'ෞ': 'au'
+    };
+
+    const convertWord = (word) => {
+        if (!word) return '';
+        const clean = word.replace(/^\.+|\.+$/g, '');
+        if (initialWords[clean]) return initialWords[clean];
+        if (!SINHALA_UNICODE_REGEX.test(word)) return word;
+
+        let res = '';
+        let i = 0;
+        while (i < word.length) {
+            const ch = word[i];
+            const next = word[i + 1] || '';
+
+            if (indepVowels[ch]) {
+                res += indepVowels[ch];
+                i++;
+                continue;
+            }
+
+            if (ch === 'ං') {
+                // "n" before velars/glottals (ග, ක, හ) and most consonants, "m" before labials (ප, බ, ම)
+                if ('පබම'.includes(next)) res += 'm';
+                else res += 'n';
+                i++;
+                continue;
+            }
+
+            if (ch === 'ඃ') {
+                res += 'h';
+                i++;
+                continue;
+            }
+
+            if (consonants[ch]) {
+                // Check for ක්ෂ / ක්\u200dෂ conjunct
+                if (ch === 'ක' && next === '්') {
+                    const afterHal = word[i + 2] === '\u200D' ? word[i + 3] : word[i + 2];
+                    if (afterHal === 'ෂ') {
+                        res += 'ksh';
+                        i += (word[i + 2] === '\u200D' ? 4 : 3);
+                        // Now check vowel sign after ෂ
+                        const vSign = word[i] || '';
+                        if (vSign === '්') { i++; }
+                        else if (vowelSigns[vSign]) {
+                            res += (vSign === 'ී' && i === word.length - 1) ? 'i' : vowelSigns[vSign];
+                            i++;
+                        } else {
+                            res += 'a';
+                        }
+                        continue;
+                    }
+                }
+
+                res += consonants[ch];
+                i++;
+
+                // Check for al-lakuna (්)
+                if (word[i] === '්') {
+                    i++;
+                    // Skip ZWJ (\u200D) if present
+                    if (word[i] === '\u200D') i++;
+                    // If followed by ර or ය as a conjunct (rakaransaya / yansaya), let the loop handle it
+                    continue;
+                }
+
+                // Check for vowel sign
+                const vSign = word[i] || '';
+                if (vowelSigns[vSign]) {
+                    if (vSign === 'ී' && i === word.length - 1) {
+                        res += 'i';
+                    } else {
+                        res += vowelSigns[vSign];
+                    }
+                    i++;
+                } else {
+                    // Inherent 'a'
+                    res += 'a';
+                }
+                continue;
+            }
+
+            if (ch !== '\u200D') {
+                res += ch;
+            }
+            i++;
+        }
+
+        if (!res) return '';
+        return res.charAt(0).toUpperCase() + res.slice(1);
+    };
+
+    // Split by spaces, keeping dot-separated initials clean
+    const tokens = unicodeStr.split(/\s+/).filter(Boolean);
+    const converted = tokens.map(tok => {
+        if (tok.includes('.') && SINHALA_UNICODE_REGEX.test(tok)) {
+            return tok.split('.').filter(Boolean).map(part => convertWord(part)).join(' ');
+        }
+        return convertWord(tok);
+    });
+
+    // Merge consecutive single-letter initials like "W. M." -> "W.M."
+    let joined = converted.join(' ').replace(/\s+/g, ' ').trim();
+    joined = joined.replace(/\b([A-Z]\.)\s+(?=[A-Z]\.)/g, '$1');
+    return joined;
+}
+
+function convertCustomerNameToEnglish(rawName) {
+    if (!rawName) return '';
+    const trimmed = String(rawName).trim();
+    if (!trimmed) return '';
+    if (SINHALA_UNICODE_REGEX.test(trimmed)) {
+        return sinhalaUnicodeToEnglish(trimmed);
+    }
+    if (isFMSinhala(trimmed)) {
+        const uni = fmToSinhalaUnicode(trimmed);
+        return sinhalaUnicodeToEnglish(uni);
+    }
+    return trimmed;
 }
 
 // ── Utility: extract only digits ─────────────────────────────────────────────
@@ -209,10 +495,11 @@ async function handlePDFUpload(event) {
                             const lnDate    = matchA[4].trim();
                             const lastPaid  = (matchA[15] && matchA[15].match(/^\d{4}-\d{2}-\d{2}$/)) ? matchA[15].trim() : null;
                             const rawName   = matchA[2].replace(/\b\d{7,12}\b/g, '').trim();
+                            const cleanName = convertCustomerNameToEnglish(rawName);
 
                             lastCustomer = {
                                 accountNo           : matchA[1].trim(),
-                                name                : rawName,
+                                name                : cleanName,
                                 loanAccountNo       : matchA[3].trim(),
                                 loanDate            : lnDate,
                                 loanAmount          : lnAmt,
@@ -249,11 +536,12 @@ async function handlePDFUpload(event) {
                             const lnDate  = matchB[10].trim();
                             const lastPaid = matchB[11] || null;
                             const rawNameB = matchB[3].replace(/\b\d{7,12}\b/g, '').trim();
+                            const cleanNameB = convertCustomerNameToEnglish(rawNameB);
 
                             lastCustomer = {
                                 loanAccountNo       : matchB[1].trim(),
                                 accountNo           : matchB[2].trim(),
-                                name                : rawNameB,
+                                name                : cleanNameB,
                                 loanAmount          : lnAmt,
                                 balanceAmount       : balAmt,
                                 interestRate        : lnRate,
@@ -323,8 +611,8 @@ async function handlePDFUpload(event) {
                             if (c.loanAccountNo && (!match.loanAccountNo || match.loanAccountNo === match.accountNo)) {
                                 match.loanAccountNo = c.loanAccountNo;
                             }
-                            // Clean up name if match had embedded digits
-                            if (c.name && (!match.name || match.name.match(/\b\d{7,12}\b/))) {
+                            // Clean up name if match had embedded digits or garbled FM-font / Sinhala text
+                            if (c.name && (!match.name || match.name.match(/\b\d{7,12}\b/) || isFMSinhala(match.name) || SINHALA_UNICODE_REGEX.test(match.name))) {
                                 match.name = c.name;
                             }
                             // Backfill shared profile info from sibling loans if missing on this loan

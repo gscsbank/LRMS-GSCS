@@ -14,7 +14,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- PDF.js for Client-Side PDF Parsing -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-    <link rel="stylesheet" href="css/style.css?v=7.0">
+    <link rel="stylesheet" href="css/style.css?v=8.0">
     <!-- Leaflet Map for Location Picker -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -27,142 +27,321 @@
             overflow: hidden !important;
         }
 
-        /* ── Material Dashboard Design System ── */
-        .mat-page-bg {
-            background: #f5f7fa !important;
+        /* ── Lavender & Vibrant Purple Dashboard Design System ── */
+        .dash-page-bg {
+            background: #FAF9FE !important;
         }
 
-        .mat-stat-card {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
+        .dash-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 28px 10px;
+            flex-wrap: wrap;
+        }
+
+        .dash-search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #F1EFF9;
+            border: 1px solid transparent;
             border-radius: 14px;
-            padding: 18px 20px 14px 20px;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            padding: 10px 16px;
+            width: min(380px, 100%);
+            transition: all 0.2s ease;
+        }
+
+        .dash-search-box:focus-within {
+            background: #ffffff;
+            border-color: #C4B5FD;
+            box-shadow: 0 4px 16px rgba(108, 59, 245, 0.1);
+        }
+
+        .dash-search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #18142C;
+        }
+
+        .dash-search-box input::placeholder {
+            color: #938DA8;
+        }
+
+        .dash-icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #ECE9F6;
+            color: #4E4A66;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            box-shadow: 0 2px 8px rgba(93, 44, 230, 0.04);
+        }
+
+        .dash-icon-btn:hover {
+            background: #F3F0FF;
+            color: #6C3BF5;
+            border-color: #DDD6FE;
+        }
+
+        /* Hero Welcome Card (Warm Peach/Cream) */
+        .dash-hero {
+            background: linear-gradient(135deg, #FCEBD0 0%, #F9DFB8 100%);
+            border-radius: 22px;
+            padding: 24px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(244, 196, 48, 0.14);
+        }
+
+        .dash-hero-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #2B2118;
+            line-height: 1.2;
+            margin: 0 0 6px 0;
+        }
+
+        .dash-hero-sub {
+            font-size: 0.83rem;
+            color: #6E5840;
+            max-width: 380px;
+            line-height: 1.45;
+            margin-bottom: 14px;
+        }
+
+        .dash-hero-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .dash-hero-metric {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #2B2118;
+            font-weight: 600;
+        }
+
+        .dash-hero-metric strong {
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        /* Compact 4-Card Portfolio Strip */
+        .dash-mini-card {
+            background: #ffffff;
+            border: 1px solid #EFEBF8;
+            border-radius: 18px;
+            padding: 14px 16px;
+            box-shadow: 0 4px 16px rgba(93, 44, 230, 0.04);
+            cursor: pointer;
             transition: transform 0.18s ease, box-shadow 0.18s ease;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            gap: 10px;
         }
 
-        .mat-stat-card:hover {
+        .dash-mini-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 10px 24px rgba(93, 44, 230, 0.1);
         }
 
-        .mat-stat-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 12px;
-        }
-
-        .mat-stat-label {
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: #64748b;
-            margin-bottom: 4px;
-        }
-
-        .mat-stat-value {
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: #111827;
-            line-height: 1.2;
-            letter-spacing: -0.02em;
-        }
-
-        .mat-icon-box {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            background: linear-gradient(195deg, #323238 0%, #18181b 100%);
+        .dash-mini-card.purple-active {
+            background: linear-gradient(145deg, #7444F7 0%, #5D2CE6 100%);
+            border-color: transparent;
             color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            box-shadow: 0 10px 24px rgba(108, 59, 245, 0.28);
+        }
+
+        .dash-toggle-pill {
+            width: 32px;
+            height: 18px;
+            border-radius: 999px;
+            background: #E5E1F2;
+            position: relative;
+            display: inline-block;
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(24, 24, 27, 0.24);
         }
 
-        .mat-stat-footer {
-            margin-top: 14px;
-            padding-top: 10px;
-            border-top: 1px solid #f1f5f9;
-            font-size: 0.76rem;
-            color: #64748b;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .mat-stat-footer .mat-pos {
-            color: #16a34a;
-            font-weight: 700;
-        }
-
-        .mat-stat-footer .mat-warn {
-            color: #d97706;
-            font-weight: 700;
-        }
-
-        .mat-stat-footer .mat-danger {
-            color: #dc2626;
-            font-weight: 700;
-        }
-
-        .mat-card {
+        .dash-toggle-pill::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
             background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 14px;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .dash-toggle-pill.on {
+            background: #6C3BF5;
+        }
+
+        .dash-toggle-pill.on::after {
+            left: 16px;
+        }
+
+        .purple-active .dash-toggle-pill.on {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* White Rounded Cards */
+        .dash-card {
+            background: #ffffff;
+            border: 1px solid #EFEBF8;
+            border-radius: 22px;
+            box-shadow: 0 6px 22px rgba(93, 44, 230, 0.04);
             overflow: hidden;
             display: flex;
             flex-direction: column;
         }
 
-        .mat-card-head {
-            padding: 18px 20px 6px 20px;
+        .dash-card-head {
+            padding: 16px 20px 10px;
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: flex-start;
             gap: 10px;
         }
 
-        .mat-card-title {
-            font-size: 0.98rem;
+        .dash-card-title {
+            font-size: 0.95rem;
             font-weight: 700;
-            color: #111827;
+            color: #18142C;
             margin: 0;
         }
 
-        .mat-card-sub {
-            font-size: 0.78rem;
-            color: #64748b;
-            margin-top: 2px;
+        .dash-card-sub {
+            font-size: 0.74rem;
+            color: #76718E;
+            margin: 2px 0 0 0;
         }
 
-        .mat-card-body {
-            padding: 12px 20px;
+        .dash-card-body {
+            padding: 12px 20px 18px;
             flex: 1;
         }
 
-        .mat-card-foot {
-            padding: 10px 20px 14px 20px;
-            border-top: 1px solid #f1f5f9;
-            font-size: 0.75rem;
-            color: #64748b;
+        /* 2x2 Colorful Module Tiles (Right Column) */
+        .dash-color-tile {
+            border-radius: 18px;
+            padding: 16px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
             display: flex;
-            align-items: center;
-            gap: 6px;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 98px;
         }
 
-        /* Vertical Timeline (Orders Overview style) */
+        .dash-color-tile:hover {
+            transform: translateY(-2px);
+        }
+
+        .tile-purple {
+            background: linear-gradient(145deg, #7444F7 0%, #5D2CE6 100%);
+            box-shadow: 0 8px 20px rgba(108, 59, 245, 0.24);
+        }
+
+        .tile-gold {
+            background: linear-gradient(145deg, #F6CB45 0%, #EAB308 100%);
+            box-shadow: 0 8px 20px rgba(234, 179, 8, 0.24);
+        }
+
+        .tile-coral {
+            background: linear-gradient(145deg, #FA9B6D 0%, #F27D49 100%);
+            box-shadow: 0 8px 20px rgba(242, 125, 73, 0.24);
+        }
+
+        .tile-cyan {
+            background: linear-gradient(145deg, #52CBE8 0%, #2EB2D4 100%);
+            box-shadow: 0 8px 20px rgba(46, 178, 212, 0.24);
+        }
+
+        /* Circular Portfolio Health Gauge */
+        .dash-gauge-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            padding: 8px 0;
+        }
+
+        .dash-gauge-ring {
+            position: relative;
+            width: 170px;
+            height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dash-gauge-center {
+            position: absolute;
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 10px 28px rgba(93, 44, 230, 0.12);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .dash-gauge-step-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid #EFEBF8;
+            background: #F5F3FB;
+            color: #4E4A66;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .dash-gauge-step-btn.primary {
+            background: #6C3BF5;
+            border-color: #6C3BF5;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(108, 59, 245, 0.28);
+        }
+
+        /* Vertical Timeline */
         .mat-timeline {
             position: relative;
             padding-left: 26px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
         }
 
         .mat-timeline::before {
@@ -172,12 +351,10 @@
             top: 6px;
             bottom: 6px;
             width: 2px;
-            background: #e5e7eb;
+            background: #EFEBF8;
         }
 
-        .mat-tl-item {
-            position: relative;
-        }
+        .mat-tl-item { position: relative; }
 
         .mat-tl-dot {
             position: absolute;
@@ -187,28 +364,28 @@
             height: 20px;
             border-radius: 50%;
             background: #ffffff;
-            border: 2px solid #16a34a;
+            border: 2px solid #10b981;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #16a34a;
+            color: #10b981;
         }
 
         .mat-tl-dot.warn { border-color: #f59e0b; color: #f59e0b; }
         .mat-tl-dot.danger { border-color: #ef4444; color: #ef4444; }
-        .mat-tl-dot.info { border-color: #2563eb; color: #2563eb; }
+        .mat-tl-dot.info { border-color: #6C3BF5; color: #6C3BF5; }
 
         .mat-tl-title {
             font-size: 0.82rem;
             font-weight: 600;
-            color: #111827;
+            color: #18142C;
             line-height: 1.3;
         }
 
         .mat-tl-time {
             font-size: 0.7rem;
             font-weight: 600;
-            color: #94a3b8;
+            color: #938DA8;
             text-transform: uppercase;
             margin-top: 2px;
         }
@@ -379,255 +556,344 @@
         </div>
     </nav>
     <!-- Main -->
-    <main class="main-content mat-page-bg">
-        <!-- Header -->
-        <header class="top-header" style="background: transparent; border-bottom: 1px solid #e5e7eb; padding: 18px 28px;">
-            <div>
-                <div style="font-size:0.75rem; color:#64748b; font-weight:600; margin-bottom:2px;">
-                    Pages &nbsp;/&nbsp; <span style="color:#111827;">Dashboard</span>
+    <main class="main-content dash-page-bg">
+        <!-- Top Bar (Search + Actions + User) -->
+        <header class="dash-topbar">
+            <div class="dash-search-box">
+                <i data-lucide="search" style="width:17px;height:17px;color:#938DA8;flex-shrink:0;"></i>
+                <input type="text" id="dashQuickSearch" placeholder="Search customers, loan accounts..." onkeydown="if(event.key==='Enter'){ window.location.href='customers.html?search='+encodeURIComponent(this.value); }">
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap;" class="no-print">
+                <div style="text-align:right;margin-right:6px;">
+                    <div id="currentDate" style="font-size:0.68rem;font-weight:700;color:#938DA8;text-transform:uppercase;letter-spacing:0.06em;">Loading Date...</div>
+                    <div id="currentTime" style="font-size:0.95rem;font-weight:800;color:#18142C;">00:00:00</div>
                 </div>
-                <h2 style="font-size:1.4rem; font-weight:800; color:#111827; margin:0; letter-spacing:-0.02em;">Customers Dashboard</h2>
-                <p style="font-size:0.82rem; color:#64748b; margin:2px 0 0 0;">Manage non-performing loans, recovery actions &amp; portfolio health.</p>
-            </div>
-            <div style="margin-left:auto; text-align:right; margin-right:20px" class="no-print">
-                <div id="currentDate"
-                    style="font-size:0.72rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.06em">
-                    Loading Date...</div>
-                <div id="currentTime" style="font-size:1.1rem; font-weight:800; color:#111827">00:00:00</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px">
-                <button onclick="document.getElementById('pdfUploadInput').click()" class="btn btn-secondary" style="background:#ffffff; color:#111827; border:1px solid #d1d5db; border-radius:10px; font-weight:600;">
-                    <i data-lucide="file-text" style="width:16px;height:16px"></i> Import Loans PDF
+
+                <button onclick="document.getElementById('pdfUploadInput').click()" class="btn btn-secondary" style="background:#ffffff;color:#18142C;border:1px solid #ECE9F6;border-radius:12px;font-weight:700;font-size:0.8rem;padding:9px 14px;box-shadow:0 2px 8px rgba(93,44,230,0.04);">
+                    <i data-lucide="file-text" style="width:15px;height:15px;color:#6C3BF5;"></i> Import PDF
                 </button>
-                <button onclick="toggleModal()" class="btn btn-primary" style="background:linear-gradient(195deg, #27272a, #18181b); border:none; border-radius:10px; box-shadow:0 4px 12px rgba(24,24,27,0.2);">
-                    <i data-lucide="user-plus" style="width:16px;height:16px"></i> Add Customer
+                <button onclick="toggleModal()" class="btn btn-primary" style="background:linear-gradient(135deg,#7444F7,#5D2CE6);border:none;border-radius:12px;font-weight:700;font-size:0.8rem;padding:9px 16px;box-shadow:0 6px 16px rgba(108,59,245,0.28);">
+                    <i data-lucide="user-plus" style="width:15px;height:15px;"></i> Add Customer
                 </button>
+
+                <button class="dash-icon-btn" onclick="window.location.href='settings.html'" title="Settings">
+                    <i data-lucide="settings" style="width:17px;height:17px;"></i>
+                </button>
+                <button class="dash-icon-btn" onclick="window.location.href='reminders.html'" title="Reminders">
+                    <i data-lucide="bell" style="width:17px;height:17px;"></i>
+                </button>
+                <div onclick="window.location.href='admin.html'" style="display:flex;align-items:center;gap:8px;background:#ffffff;border:1px solid #ECE9F6;border-radius:999px;padding:4px 12px 4px 5px;cursor:pointer;box-shadow:0 2px 8px rgba(93,44,230,0.04);">
+                    <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#7444F7,#F78F5E);color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.78rem;" id="dashUserAvatar">A</div>
+                    <span style="font-size:0.8rem;font-weight:700;color:#18142C;" id="dashUserName">Administrator</span>
+                </div>
             </div>
         </header>
 
         <!-- Content -->
-        <div class="content-area" style="padding: 24px 28px;">
+        <div class="content-area" style="padding: 10px 28px 32px;">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
 
-            <!-- Row 1: 4 Material Stat Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
-                <!-- Card 1: Total Customers -->
-                <div class="mat-stat-card" style="cursor:pointer" onclick="window.location.href='customers.html'" title="View all customers">
-                    <div class="mat-stat-top">
-                        <div>
-                            <div class="mat-stat-label">Total Customers</div>
-                            <div class="mat-stat-value" id="stat-total">0</div>
-                        </div>
-                        <div class="mat-icon-box">
-                            <i data-lucide="users" style="width:20px;height:20px"></i>
-                        </div>
-                    </div>
-                    <div class="mat-stat-footer">
-                        <span class="mat-pos">Active</span> loan portfolio accounts
-                    </div>
-                </div>
+                <!-- ═══ LEFT MAIN COLUMN (8 cols) ═══ -->
+                <div class="xl:col-span-8 flex flex-col gap-5">
 
-                <!-- Card 2: Added Today -->
-                <div class="mat-stat-card" style="cursor:pointer" onclick="filterAddedToday()" title="Click to view today's new accounts">
-                    <div class="mat-stat-top">
-                        <div>
-                            <div class="mat-stat-label">Added Today</div>
-                            <div class="mat-stat-value" id="stat-today">0</div>
-                        </div>
-                        <div class="mat-icon-box">
-                            <i data-lucide="user-plus" style="width:20px;height:20px"></i>
-                        </div>
-                    </div>
-                    <div class="mat-stat-footer">
-                        <span class="mat-pos">Today</span> newly registered borrowers
-                    </div>
-                </div>
-
-                <!-- Card 3: High Risk -->
-                <div class="mat-stat-card" style="cursor:pointer" onclick="window.location.href='customers.html'" title="View High Risk accounts">
-                    <div class="mat-stat-top">
-                        <div>
-                            <div class="mat-stat-label">High Risk Accounts</div>
-                            <div class="mat-stat-value" id="stat-risk">0</div>
-                        </div>
-                        <div class="mat-icon-box">
-                            <i data-lucide="alert-triangle" style="width:20px;height:20px"></i>
-                        </div>
-                    </div>
-                    <div class="mat-stat-footer">
-                        <span class="mat-warn">Priority</span> requires immediate follow-up
-                    </div>
-                </div>
-
-                <!-- Card 4: Legal Action -->
-                <div class="mat-stat-card" style="cursor:pointer" onclick="window.location.href='legal-actions.html'" title="View Legal Actions">
-                    <div class="mat-stat-top">
-                        <div>
-                            <div class="mat-stat-label">Legal Action</div>
-                            <div class="mat-stat-value" id="stat-legal">0</div>
-                        </div>
-                        <div class="mat-icon-box">
-                            <i data-lucide="scale" style="width:20px;height:20px"></i>
-                        </div>
-                    </div>
-                    <div class="mat-stat-footer">
-                        <span class="mat-danger">Legal</span> Courts &amp; Co-op Commissioner
-                    </div>
-                </div>
-            </div>
-
-            <!-- Row 2: 3-Column Analytics Row (Material Style) -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
-                <!-- Chart 1: Loan Categories (Bar Chart) -->
-                <div class="mat-card">
-                    <div class="mat-card-head">
-                        <div>
-                            <h3 class="mat-card-title">Loan Categories</h3>
-                            <p class="mat-card-sub">Accounts distribution by loan type</p>
-                        </div>
-                    </div>
-                    <div class="mat-card-body" style="height:215px; display:flex; align-items:center; justify-content:center;">
-                        <canvas id="categoryChart"></canvas>
-                    </div>
-                    <div class="mat-card-foot">
-                        <i data-lucide="clock" style="width:13px;height:13px"></i>
-                        <span>Updated live from portfolio</span>
-                    </div>
-                </div>
-
-                <!-- Chart 2: Recovery Actions Trend (Line Chart) -->
-                <div class="mat-card">
-                    <div class="mat-card-head">
-                        <div>
-                            <h3 class="mat-card-title">Recovery Actions</h3>
-                            <p class="mat-card-sub">Monthly calls, visits &amp; notices logged</p>
-                        </div>
-                    </div>
-                    <div class="mat-card-body" style="height:215px; display:flex; align-items:center; justify-content:center;">
-                        <canvas id="recoveryTrendChart"></canvas>
-                    </div>
-                    <div class="mat-card-foot">
-                        <i data-lucide="clock" style="width:13px;height:13px"></i>
-                        <span id="recoveryTrendFooter">Last 6 months activity</span>
-                    </div>
-                </div>
-
-                <!-- Chart 3: Loan Status Breakdown (Doughnut Chart) -->
-                <div class="mat-card">
-                    <div class="mat-card-head">
-                        <div>
-                            <h3 class="mat-card-title">Loan Status</h3>
-                            <p class="mat-card-sub">Current portfolio risk breakdown</p>
-                        </div>
-                    </div>
-                    <div class="mat-card-body" style="height:215px; display:flex; align-items:center; justify-content:center;">
-                        <canvas id="statusChart"></canvas>
-                    </div>
-                    <div class="mat-card-foot">
-                        <i data-lucide="clock" style="width:13px;height:13px"></i>
-                        <span>Just updated</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Row 3: 8/4 Split (Watchlist & Follow-ups Left | Activity Timeline & Priorities Right) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- Left 8 Columns -->
-                <div class="lg:col-span-8 flex flex-col gap-5">
-                    <!-- Early Warning NPL Risk Watchlist -->
-                    <div class="mat-card" id="nplWatchlistCard">
-                        <div class="mat-card-head" style="padding-bottom:12px; border-bottom:1px solid #f1f5f9;">
-                            <div>
-                                <h3 class="mat-card-title" style="display:flex; align-items:center; gap:8px;">
-                                    <i data-lucide="alert-triangle" style="width:17px;height:17px;color:#ef4444"></i>
-                                    කල්තියා අවදානම් ඇඟවීම (Early Warning NPL Risk)
-                                </h3>
-                                <p class="mat-card-sub">Accounts approaching critical arrears threshold</p>
-                            </div>
-                            <span class="pill" style="background:#fee2e2; color:#991b1b; font-size:0.72rem; font-weight:700;" id="nplWatchCount">0 Accounts</span>
-                        </div>
-                        <div class="mat-card-body" style="padding:0;">
-                            <div id="nplWatchlistBody" style="max-height:260px; overflow-y:auto;">
-                                <div style="padding:20px; text-align:center; color:#9ca3af; font-size:0.85rem; font-style:italic">Loading risk assessment...</div>
+                    <!-- 1. Warm Peach/Cream Greeting Hero Banner -->
+                    <div class="dash-hero">
+                        <div style="z-index:1;">
+                            <h1 class="dash-hero-title" id="dashHeroGreeting">Hello, Administrator!</h1>
+                            <p class="dash-hero-sub">Welcome back to GSCS Bank! Portfolio recovery tracking &amp; loan monitoring is live and ready today.</p>
+                            <div class="dash-hero-metrics">
+                                <div class="dash-hero-metric">
+                                    <i data-lucide="shield-check" style="width:17px;height:17px;color:#5D2CE6;"></i>
+                                    <span><strong id="dashHeroHealth">--%</strong> Healthy Portfolio Rate</span>
+                                </div>
+                                <div class="dash-hero-metric">
+                                    <i data-lucide="bell-ring" style="width:17px;height:17px;color:#C2410C;"></i>
+                                    <span id="dashHeroDueText">Monitoring active arrears &amp; follow-ups</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="mat-card-foot" style="justify-content:space-between;">
-                            <span>Monitored automatically by LRMS</span>
-                            <a href="reports.html" style="font-size:0.78rem; font-weight:700; color:#111827; text-decoration:none">රිපෝර්ටුවේ බලන්න &rarr;</a>
+
+                        <!-- Clean Custom Flat Illustration matching reference palette -->
+                        <div class="hidden sm:block" style="flex-shrink:0;z-index:1;">
+                            <svg width="168" height="128" viewBox="0 0 180 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="142" cy="30" r="18" fill="#F6D59D" opacity="0.7"/>
+                                <path d="M18 112 C45 86, 85 96, 118 82 C145 70, 165 82, 174 92 L174 128 L18 128 Z" fill="#F5CFA0" opacity="0.55"/>
+                                <rect x="44" y="42" width="66" height="74" rx="12" fill="#FFFFFF" stroke="#E9D5FF" stroke-width="2"/>
+                                <rect x="55" y="54" width="44" height="7" rx="3.5" fill="#6C3BF5" opacity="0.25"/>
+                                <rect x="55" y="67" width="34" height="6" rx="3" fill="#F58856" opacity="0.5"/>
+                                <rect x="55" y="79" width="40" height="6" rx="3" fill="#45C4E0" opacity="0.5"/>
+                                <path d="M55 102 L68 92 L80 98 L98 84" stroke="#6C3BF5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="98" cy="84" r="4" fill="#F58856"/>
+                                <circle cx="128" cy="36" r="10" fill="#2B2118"/>
+                                <path d="M116 56 C116 49, 140 49, 140 56 L144 82 L114 82 Z" fill="#F4C430"/>
+                                <path d="M118 82 L114 114 L123 114 L128 90 L134 114 L143 114 L138 82 Z" fill="#5D2CE6"/>
+                                <circle cx="110" cy="60" r="6" fill="#F58856"/>
+                            </svg>
                         </div>
                     </div>
 
-                    <!-- Pending Follow-ups -->
-                    <div class="mat-card">
-                        <div class="mat-card-head" style="padding-bottom:12px; border-bottom:1px solid #f1f5f9;">
-                            <div>
-                                <h3 class="mat-card-title" style="display:flex; align-items:center; gap:8px;">
-                                    <i data-lucide="bell-ring" style="width:17px;height:17px;color:#e11d48"></i>
-                                    Pending Follow-ups
-                                </h3>
-                                <p class="mat-card-sub">Scheduled borrower promises &amp; action reminders due</p>
-                            </div>
-                            <span class="pill pill-rose" id="followUpCount">0 Due</span>
-                        </div>
-                        <div class="mat-card-body">
-                            <div id="followUpContainer">
-                                <div style="color:#9ca3af;font-size:0.875rem;text-align:center;padding:16px;font-style:italic">
-                                    No follow-ups due today.</div>
+                    <!-- 2. Section Header + 4 Compact Portfolio Cards -->
+                    <div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+                            <h2 style="font-size:1.08rem;font-weight:800;color:#18142C;margin:0;">GSCS Loan Portfolio</h2>
+                            <div style="display:flex;align-items:center;gap:14px;font-size:0.78rem;font-weight:600;color:#4E4A66;">
+                                <span style="display:inline-flex;align-items:center;gap:5px;"><i data-lucide="activity" style="width:14px;height:14px;color:#6C3BF5;"></i> Live Sync</span>
+                                <span style="display:inline-flex;align-items:center;gap:5px;"><i data-lucide="database" style="width:14px;height:14px;color:#F27D49;"></i> SmartCoop</span>
+                                <a href="customers.html" style="background:#ffffff;border:1px solid #EFEBF8;border-radius:10px;padding:5px 12px;color:#18142C;text-decoration:none;font-weight:700;box-shadow:0 2px 6px rgba(93,44,230,0.04);">All Accounts &rsaquo;</a>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Right 4 Columns -->
-                <div class="lg:col-span-4 flex flex-col gap-5">
-                    <!-- Recent Recovery Activity Overview (Timeline) -->
-                    <div class="mat-card">
-                        <div class="mat-card-head" style="padding-bottom:12px; border-bottom:1px solid #f1f5f9;">
-                            <div>
-                                <h3 class="mat-card-title">Recovery Overview</h3>
-                                <p class="mat-card-sub"><span style="color:#16a34a; font-weight:700;">&#8593; Live</span> recent recovery actions</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <!-- Card 1: Total Customers -->
+                            <div class="dash-mini-card" onclick="window.location.href='customers.html'" title="View all customers">
+                                <div style="display:flex;align-items:center;justify-content:space-between;">
+                                    <span style="font-size:0.72rem;font-weight:700;color:#76718E;text-transform:uppercase;">ALL</span>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                    <div>
+                                        <div style="font-size:1.35rem;font-weight:800;color:#18142C;line-height:1.1;" id="stat-total">0</div>
+                                        <div style="font-size:0.75rem;font-weight:600;color:#6C3BF5;margin-top:3px;">Total Loans</div>
+                                    </div>
+                                    <i data-lucide="users" style="width:20px;height:20px;color:#6C3BF5;flex-shrink:0;"></i>
+                                </div>
                             </div>
-                            <a href="activity-log.html" style="font-size:0.75rem; color:#111827; font-weight:700; text-decoration:none;">View All</a>
-                        </div>
-                        <div class="mat-card-body" style="padding:16px 20px;">
-                            <div id="recentActivityTimeline" class="mat-timeline">
-                                <div style="color:#9ca3af; font-size:0.82rem; font-style:italic;">Loading recent activity...</div>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Priority Tasks -->
-                    <div class="mat-card">
-                        <div class="mat-card-head" style="padding-bottom:10px; border-bottom:1px solid #f1f5f9;">
-                            <div>
-                                <h3 class="mat-card-title" style="display:flex; align-items:center; gap:7px;">
-                                    <i data-lucide="bell" style="width:16px;height:16px;color:#111827"></i> Priority Tasks
-                                </h3>
+                            <!-- Card 2: Portfolio Health (Vibrant Purple Highlighted Card) -->
+                            <div class="dash-mini-card purple-active" onclick="window.location.href='categories.html'" title="View Loan Categories">
+                                <div style="display:flex;align-items:center;justify-content:space-between;">
+                                    <span style="font-size:0.72rem;font-weight:700;color:rgba(255,255,255,0.85);text-transform:uppercase;">ACTIVE</span>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                    <div>
+                                        <div style="font-size:1.35rem;font-weight:800;color:#ffffff;line-height:1.1;" id="stat-normal-count">0</div>
+                                        <div style="font-size:0.75rem;font-weight:600;color:rgba(255,255,255,0.9);margin-top:3px;">Normal Loans</div>
+                                    </div>
+                                    <i data-lucide="check-circle-2" style="width:20px;height:20px;color:#ffffff;flex-shrink:0;"></i>
+                                </div>
                             </div>
-                            <a href="reminders.html" style="font-size:0.75rem; color:#111827; font-weight:700; text-decoration:none;">View All</a>
-                        </div>
-                        <div class="mat-card-body" style="padding:0; max-height:190px; overflow-y:auto;">
-                            <div id="priorityRemindersList" style="display:flex; flex-direction:column;">
-                                <div style="padding:20px; text-align:center; color:#9ca3af; font-size:0.85rem;">
-                                    Loading priorities...
+
+                            <!-- Card 3: High Risk -->
+                            <div class="dash-mini-card" onclick="window.location.href='customers.html'" title="View High Risk accounts">
+                                <div style="display:flex;align-items:center;justify-content:space-between;">
+                                    <span style="font-size:0.72rem;font-weight:700;color:#D97706;text-transform:uppercase;">ALERT</span>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                    <div>
+                                        <div style="font-size:1.35rem;font-weight:800;color:#18142C;line-height:1.1;" id="stat-risk">0</div>
+                                        <div style="font-size:0.75rem;font-weight:600;color:#76718E;margin-top:3px;">High Risk</div>
+                                    </div>
+                                    <i data-lucide="alert-triangle" style="width:20px;height:20px;color:#F59E0B;flex-shrink:0;"></i>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Legal Action -->
+                            <div class="dash-mini-card" onclick="window.location.href='legal-actions.html'" title="View Legal Actions">
+                                <div style="display:flex;align-items:center;justify-content:space-between;">
+                                    <span style="font-size:0.72rem;font-weight:700;color:#DC2626;text-transform:uppercase;">LEGAL</span>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                    <div>
+                                        <div style="font-size:1.35rem;font-weight:800;color:#18142C;line-height:1.1;" id="stat-legal">0</div>
+                                        <div style="font-size:0.75rem;font-weight:600;color:#76718E;margin-top:3px;">Legal Action</div>
+                                    </div>
+                                    <i data-lucide="scale" style="width:20px;height:20px;color:#EF4444;flex-shrink:0;"></i>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Compact System Engine Card -->
-                    <div style="background:linear-gradient(195deg, #27272a 0%, #18181b 100%); border-radius:14px; padding:16px 20px; color:#ffffff; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 14px rgba(24,24,27,0.18);">
-                        <div>
-                            <div style="font-size:0.65rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:#a1a1aa;">SYSTEM ENGINE</div>
-                            <div style="font-size:1.15rem; font-weight:800; letter-spacing:0.02em; margin-top:2px;">IRAASOFT <span style="color:#4ade80; font-weight:700;">OS</span></div>
+                    <!-- 3. Portfolio Recovery Dial + Category / Status Breakdown -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- Circular Recovery Health Gauge (Matching the Temperature Dial Card) -->
+                        <div class="dash-card lg:col-span-6">
+                            <div class="dash-card-head">
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <span style="width:28px;height:28px;border-radius:50%;background:#F3F0FF;color:#6C3BF5;display:inline-flex;align-items:center;justify-content:center;">
+                                        <i data-lucide="gauge" style="width:15px;height:15px;"></i>
+                                    </span>
+                                    <div>
+                                        <h3 class="dash-card-title">Recovery Health</h3>
+                                        <p class="dash-card-sub">On-time loan ratio</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dash-card-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                                <div class="dash-gauge-wrap">
+                                    <button type="button" class="dash-gauge-step-btn" onclick="window.location.href='customers.html'" title="View All">&lsaquo;</button>
+                                    <div class="dash-gauge-ring">
+                                        <svg width="170" height="170" viewBox="0 0 170 170">
+                                            <defs>
+                                                <linearGradient id="dashGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                    <stop offset="0%" stop-color="#7444F7"/>
+                                                    <stop offset="100%" stop-color="#F78F5E"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <circle cx="85" cy="85" r="70" fill="none" stroke="#F1EFF9" stroke-width="10" stroke-dasharray="3 6"/>
+                                            <circle id="dashGaugeArc" cx="85" cy="85" r="70" fill="none" stroke="url(#dashGaugeGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="439.8" stroke-dashoffset="110" transform="rotate(-90 85 85)" style="transition:stroke-dashoffset 0.8s ease;"/>
+                                        </svg>
+                                        <div class="dash-gauge-center">
+                                            <div id="dashGaugePercent" style="font-size:1.65rem;font-weight:800;color:#18142C;line-height:1;">--%</div>
+                                            <div style="font-size:0.7rem;font-weight:600;color:#938DA8;margin-top:3px;">Healthy</div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="dash-gauge-step-btn primary" onclick="window.location.href='reports.html'" title="Open Reports">+</button>
+                                </div>
+                            </div>
                         </div>
-                        <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.1); padding:5px 12px; border-radius:9999px; border:1px solid rgba(255,255,255,0.15);">
-                            <span style="width:7px; height:7px; background-color:#4ade80; border-radius:50%; display:inline-block; box-shadow:0 0 8px #4ade80;"></span>
-                            <span style="font-size:0.65rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;">V2.1 LIVE</span>
+
+                        <!-- Loan Status Doughnut Card -->
+                        <div class="dash-card lg:col-span-6">
+                            <div class="dash-card-head">
+                                <div>
+                                    <h3 class="dash-card-title">Loan Status</h3>
+                                    <p class="dash-card-sub">Current portfolio risk breakdown</p>
+                                </div>
+                                <a href="reports.html" style="font-size:0.74rem;font-weight:700;color:#6C3BF5;text-decoration:none;">Details &rsaquo;</a>
+                            </div>
+                            <div class="dash-card-body" style="height:205px;display:flex;align-items:center;justify-content:center;">
+                                <canvas id="statusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Loan Categories Bar Chart -->
+                    <div class="dash-card">
+                        <div class="dash-card-head">
+                            <div>
+                                <h3 class="dash-card-title">Loan Categories</h3>
+                                <p class="dash-card-sub">Accounts distribution by loan product</p>
+                            </div>
+                            <a href="categories.html" style="font-size:0.74rem;font-weight:700;color:#6C3BF5;text-decoration:none;">Manage &rsaquo;</a>
+                        </div>
+                        <div class="dash-card-body" style="height:195px;display:flex;align-items:center;justify-content:center;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 5. Early Warning NPL Risk Watchlist -->
+                    <div class="dash-card" id="nplWatchlistCard">
+                        <div class="dash-card-head" style="padding-bottom:12px;border-bottom:1px solid #F3F1FA;">
+                            <div>
+                                <h3 class="dash-card-title" style="display:flex;align-items:center;gap:8px;">
+                                    <i data-lucide="alert-triangle" style="width:17px;height:17px;color:#EF4444;"></i>
+                                    කල්තියා අවදානම් ඇඟවීම (Early Warning NPL Risk)
+                                </h3>
+                                <p class="dash-card-sub">Accounts approaching critical arrears threshold</p>
+                            </div>
+                            <span class="pill" style="background:#FEE2E2;color:#991B1B;font-size:0.72rem;font-weight:700;" id="nplWatchCount">0 Accounts</span>
+                        </div>
+                        <div class="dash-card-body" style="padding:0;">
+                            <div id="nplWatchlistBody" style="max-height:240px;overflow-y:auto;">
+                                <div style="padding:20px;text-align:center;color:#938DA8;font-size:0.85rem;font-style:italic;">Loading risk assessment...</div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
+                <!-- ═══ RIGHT PANEL COLUMN (4 cols) ═══ -->
+                <div class="xl:col-span-4 flex flex-col gap-5">
+
+                    <!-- 1. 2x2 Colorful Quick Modules (Matching "My Devices") -->
+                    <div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                            <h2 style="font-size:1.05rem;font-weight:800;color:#18142C;margin:0;">Quick Modules</h2>
+                            <a href="customers.html" style="font-size:0.75rem;font-weight:700;color:#6C3BF5;text-decoration:none;">View All &rsaquo;</a>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3.5">
+                            <div class="dash-color-tile tile-purple" onclick="filterAddedToday()" title="Click to view today's new accounts">
+                                <div style="display:flex;align-items:center;justify-content:space-between;">
+                                    <i data-lucide="user-plus" style="width:20px;height:20px;"></i>
+                                    <span style="font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:999px;" id="stat-today">0</span>
+                                </div>
+                                <div style="font-size:0.85rem;font-weight:700;margin-top:10px;">Added Today</div>
+                            </div>
+
+                            <div class="dash-color-tile tile-gold" onclick="window.location.href='field-visit.html'">
+                                <div style="display:flex;align-items:center;justify-content:space-between;">
+                                    <i data-lucide="map-pin" style="width:20px;height:20px;"></i>
+                                    <span style="font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.28);padding:2px 8px;border-radius:999px;">MAP</span>
+                                </div>
+                                <div style="font-size:0.85rem;font-weight:700;margin-top:10px;">Field Visits</div>
+                            </div>
+
+                            <div class="dash-color-tile tile-coral" onclick="window.location.href='bulk-messenger.html'">
+                                <div style="display:flex;align-items:center;justify-content:space-between;">
+                                    <i data-lucide="send" style="width:20px;height:20px;"></i>
+                                    <span style="font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.25);padding:2px 8px;border-radius:999px;">SMS</span>
+                                </div>
+                                <div style="font-size:0.85rem;font-weight:700;margin-top:10px;">Bulk Messenger</div>
+                            </div>
+
+                            <div class="dash-color-tile tile-cyan" onclick="window.location.href='reports.html'">
+                                <div style="display:flex;align-items:center;justify-content:space-between;">
+                                    <i data-lucide="file-bar-chart" style="width:20px;height:20px;"></i>
+                                    <span style="font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.25);padding:2px 8px;border-radius:999px;">PDF</span>
+                                </div>
+                                <div style="font-size:0.85rem;font-weight:700;margin-top:10px;">Reports Center</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Priority Tasks Card -->
+                    <div class="dash-card">
+                        <div class="dash-card-head" style="padding-bottom:10px;border-bottom:1px solid #F3F1FA;">
+                            <h3 class="dash-card-title" style="display:flex;align-items:center;gap:7px;">
+                                <i data-lucide="bell" style="width:16px;height:16px;color:#6C3BF5;"></i> Priority Tasks
+                            </h3>
+                            <a href="reminders.html" style="font-size:0.75rem;color:#6C3BF5;font-weight:700;text-decoration:none;">View All &rsaquo;</a>
+                        </div>
+                        <div class="dash-card-body" style="padding:0;max-height:190px;overflow-y:auto;">
+                            <div id="priorityRemindersList" style="display:flex;flex-direction:column;">
+                                <div style="padding:20px;text-align:center;color:#938DA8;font-size:0.85rem;">Loading priorities...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Recovery Actions Area Chart (Matching "Power Consumed" Coral Curve) -->
+                    <div class="dash-card">
+                        <div class="dash-card-head">
+                            <div>
+                                <h3 class="dash-card-title">Recovery Actions</h3>
+                                <p class="dash-card-sub" id="recoveryTrendFooter">Last 6 months activity</p>
+                            </div>
+                            <span style="font-size:0.72rem;font-weight:700;background:#FFF1EB;color:#E05D28;padding:4px 10px;border-radius:10px;">6 Months</span>
+                        </div>
+                        <div class="dash-card-body" style="height:195px;display:flex;align-items:center;justify-content:center;">
+                            <canvas id="recoveryTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 4. Recent Recovery Activity Timeline -->
+                    <div class="dash-card">
+                        <div class="dash-card-head" style="padding-bottom:10px;border-bottom:1px solid #F3F1FA;">
+                            <div>
+                                <h3 class="dash-card-title">Recovery Overview</h3>
+                                <p class="dash-card-sub"><span style="color:#10B981;font-weight:700;">&#8593; Live</span> recent recovery actions</p>
+                            </div>
+                            <a href="activity-log.html" style="font-size:0.75rem;color:#6C3BF5;font-weight:700;text-decoration:none;">View All &rsaquo;</a>
+                        </div>
+                        <div class="dash-card-body" style="padding:16px 20px;">
+                            <div id="recentActivityTimeline" class="mat-timeline">
+                                <div style="color:#938DA8;font-size:0.82rem;font-style:italic;">Loading recent activity...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Compact System Engine Card -->
+                    <div style="background:linear-gradient(135deg,#7444F7 0%,#5D2CE6 100%);border-radius:20px;padding:16px 20px;color:#ffffff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 24px rgba(108,59,245,0.22);">
+                        <div>
+                            <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.72);">SYSTEM ENGINE</div>
+                            <div style="font-size:1.1rem;font-weight:800;letter-spacing:0.02em;margin-top:2px;">IRAASOFT <span style="color:#FDE68A;font-weight:700;">OS</span></div>
+                        </div>
+                        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.16);padding:5px 12px;border-radius:9999px;border:1px solid rgba(255,255,255,0.24);">
+                            <span style="width:7px;height:7px;background-color:#4ADE80;border-radius:50%;display:inline-block;box-shadow:0 0 8px #4ADE80;"></span>
+                            <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">V3.0 LIVE</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
         </div>
     </main>
 
@@ -1087,10 +1353,33 @@
                 const statRisk = document.getElementById('stat-risk');
                 const statLegal = document.getElementById('stat-legal');
                 const statToday = document.getElementById('stat-today');
+                const statNormal = document.getElementById('stat-normal-count');
                 if (statTotal) statTotal.innerText = total;
                 if (statRisk) statRisk.innerText = risk;
                 if (statLegal) statLegal.innerText = legal;
                 if (statToday) statToday.innerText = todayCount;
+
+                const normalCount = Math.max(0, total - risk - legal);
+                if (statNormal) statNormal.innerText = normalCount;
+
+                const healthPct = total > 0 ? Math.round((normalCount / total) * 100) : 100;
+                const heroHealth = document.getElementById('dashHeroHealth');
+                const gaugePct = document.getElementById('dashGaugePercent');
+                const gaugeArc = document.getElementById('dashGaugeArc');
+                if (heroHealth) heroHealth.innerText = healthPct + '%';
+                if (gaugePct) gaugePct.innerText = healthPct + '%';
+                if (gaugeArc) {
+                    const circumference = 439.8;
+                    gaugeArc.style.strokeDashoffset = circumference - (circumference * healthPct / 100);
+                }
+
+                const userName = sessionStorage.getItem('lrms_user_name') || 'Administrator';
+                const heroGreet = document.getElementById('dashHeroGreeting');
+                const topUser = document.getElementById('dashUserName');
+                const topAvatar = document.getElementById('dashUserAvatar');
+                if (heroGreet) heroGreet.innerText = `Hello, ${userName.split(' ')[0]}!`;
+                if (topUser) topUser.innerText = userName;
+                if (topAvatar) topAvatar.innerText = userName.charAt(0).toUpperCase();
 
                 if (dashViewMode === 'card') {
                     renderDashCards(filtered);
@@ -1656,6 +1945,10 @@
                     });
 
                     const ctx = canvas.getContext('2d');
+                    const grad = ctx.createLinearGradient(0, 0, 0, 190);
+                    grad.addColorStop(0, 'rgba(245, 136, 86, 0.34)');
+                    grad.addColorStop(1, 'rgba(245, 136, 86, 0.01)');
+
                     if (window.myRecoveryTrendChart) window.myRecoveryTrendChart.destroy();
                     window.myRecoveryTrendChart = new Chart(ctx, {
                         type: 'line',
@@ -1664,14 +1957,14 @@
                             datasets: [{
                                 label: 'Actions',
                                 data: counts,
-                                borderColor: '#16a34a',
-                                backgroundColor: 'rgba(22, 163, 74, 0.08)',
+                                borderColor: '#F58856',
+                                backgroundColor: grad,
                                 borderWidth: 2.5,
-                                pointBackgroundColor: '#16a34a',
+                                pointBackgroundColor: '#F58856',
                                 pointBorderColor: '#ffffff',
-                                pointBorderWidth: 1.5,
+                                pointBorderWidth: 2,
                                 pointRadius: 4,
-                                tension: 0.25,
+                                tension: 0.42,
                                 fill: true
                             }]
                         },
@@ -1680,8 +1973,8 @@
                             maintainAspectRatio: false,
                             plugins: { legend: { display: false } },
                             scales: {
-                                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
-                                x: { grid: { display: false } }
+                                y: { beginAtZero: true, ticks: { precision: 0, color: '#938DA8' }, grid: { color: '#F3F1FA' } },
+                                x: { ticks: { color: '#938DA8' }, grid: { display: false } }
                             }
                         }
                     });
@@ -1759,7 +2052,7 @@
     </main>
 
     <script src="js/app.js?v=3.18"></script>
-    <script src="js/pdf-scanner.js?v=2.9"></script>
+    <script src="js/pdf-scanner.js?v=3.0"></script>
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="handleRestore(event)">
 <input type="file" id="pdfUploadInput" accept="application/pdf" style="display:none" onchange="handlePDFUpload(event)">
 

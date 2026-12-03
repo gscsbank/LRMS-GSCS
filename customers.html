@@ -851,70 +851,83 @@
                     const cleanPhone = (c.phone || '').replace(/[^0-9]/g, '');
                     const waUrl = cleanPhone ? `https://wa.me/94${cleanPhone.slice(-9)}` : '#';
                     const isAddedToday= (c.addedDate === todayStr || c.createdDate === todayStr);
-                    const headerBg    = isAddedToday ? '#f0fdf4' : '#f8fafc';
-                    const leftBorder  = isAddedToday ? 'border-left:4px solid #10b981;' : '';
-                    const todayBadge  = isAddedToday ? `<span class="badge badge-new" style="font-size:.6rem;padding:2px 7px;white-space:nowrap">NEW TODAY</span>` : '';
+                    const todayBadge  = isAddedToday ? `<span class="badge badge-new" style="font-size:.58rem;padding:2px 7px;white-space:nowrap">NEW</span>` : '';
+
+                    // Status-aware top accent & avatar gradient
+                    let topAccent = 'linear-gradient(90deg, #7444F7, #5D2CE6)';
+                    let avatarGrad = 'linear-gradient(135deg, #7444F7, #5D2CE6)';
+                    if (st.includes('High Risk')) {
+                        topAccent = 'linear-gradient(90deg, #F4C430, #F59E0B)';
+                        avatarGrad = 'linear-gradient(135deg, #F4C430, #EA580C)';
+                    } else if (st.includes('Legal Action')) {
+                        topAccent = 'linear-gradient(90deg, #F78F5E, #EF4444)';
+                        avatarGrad = 'linear-gradient(135deg, #F78F5E, #DC2626)';
+                    } else if (st === 'Loan Closed') {
+                        topAccent = 'linear-gradient(90deg, #94A3B8, #64748B)';
+                        avatarGrad = 'linear-gradient(135deg, #94A3B8, #64748B)';
+                    }
 
                     // Clean name (strip any trailing account numbers accidentally embedded)
                     let cleanName = (c.name || '').replace(/\b\d{8,10}\b/g, '').trim();
+                    const initials = (cleanName || 'C').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w.replace(/[^A-Za-z]/g, '').charAt(0)).join('').toUpperCase() || 'C';
                     const nameDisplay = escapeHTML(cleanName || 'Customer #' + (c.accountNo || idx + 1));
                     const accDisplay  = escapeHTML(c.accountNo || '');
                     const stDisplay   = escapeHTML(badgeLabel);
                     const fullSt      = escapeHTML(st);
                     const catDisplay  = escapeHTML(c.category || '—');
                     const phoneDisplay= escapeHTML(c.phone || '—');
-                    const arrDisplay  = escapeHTML(arr > 0 ? `${arr} Installments` : 'None');
+                    const arrDisplay  = escapeHTML(arr > 0 ? `${arr} Inst.` : 'None');
                     const amtDisplay  = escapeHTML(amt);
                     const safeId      = encodeURIComponent(c.id || '');
                     const safeAcc     = encodeURIComponent(c.accountNo || '');
                     const jsAcc       = (c.accountNo || '').replace(/'/g, "\\'");
 
                     const callBtn = c.phone
-                        ? `<a href="tel:${escapeHTML(c.phone)}" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:.72rem;font-weight:700;color:#475569;text-decoration:none" onclick="event.stopPropagation()"><i data-lucide='phone-call' style='width:11px;height:11px'></i>Call</a>` : '';
+                        ? `<a href="tel:${escapeHTML(c.phone)}" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;background:#F3F0FF;border:1px solid #E5DEFF;border-radius:10px;font-size:.71rem;font-weight:700;color:#5D2CE6;text-decoration:none;transition:all .15s" onclick="event.stopPropagation()"><i data-lucide='phone-call' style='width:11px;height:11px'></i>Call</a>` : '';
                     const waBtn = cleanPhone
-                        ? `<a href="${waUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:.72rem;font-weight:700;color:#475569;text-decoration:none" onclick="event.stopPropagation()"><i data-lucide='message-square' style='width:11px;height:11px'></i>WA</a>` : '';
-                    const locBtn = `<a href="${mapsUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:${c.mapLink?'#fef2f2':'#f8fafc'};border:1px solid ${c.mapLink?'#fca5a5':'#e2e8f0'};border-radius:8px;font-size:.72rem;font-weight:700;color:${c.mapLink?'#dc2626':'#475569'};text-decoration:none" onclick="event.stopPropagation()"><i data-lucide='map-pin' style='width:11px;height:11px'></i>Locate</a>`;
-                    const delBtn = `<button onclick="handleDeleteLocal(event,'${jsAcc}')" style="margin-left:auto;padding:5px 8px;border-radius:8px;color:#ef4444;background:#fee2e2;border:none;cursor:pointer"><i data-lucide='trash-2' style='width:12px;height:12px'></i></button>`;
-                    const viewBtn= `<button onclick="window.navigate('customer-detail.html?id=${safeId}')" style="padding:5px 8px;border-radius:8px;color:#2563eb;background:#f5f3ff;border:none;cursor:pointer" onclick="event.stopPropagation()"><i data-lucide='arrow-right' style='width:12px;height:12px'></i></button>`;
+                        ? `<a href="${waUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;background:#ECFDF5;border:1px solid #D1FAE5;border-radius:10px;font-size:.71rem;font-weight:700;color:#059669;text-decoration:none;transition:all .15s" onclick="event.stopPropagation()"><i data-lucide='message-square' style='width:11px;height:11px'></i>WA</a>` : '';
+                    const locBtn = `<a href="${mapsUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;background:${c.mapLink?'#FFF1EB':'#F8F7FC'};border:1px solid ${c.mapLink?'#FED7AA':'#ECE8F6'};border-radius:10px;font-size:.71rem;font-weight:700;color:${c.mapLink?'#EA580C':'#4E4A66'};text-decoration:none;transition:all .15s" onclick="event.stopPropagation()"><i data-lucide='map-pin' style='width:11px;height:11px'></i>Locate</a>`;
+                    const delBtn = `<button onclick="handleDeleteLocal(event,'${jsAcc}')" title="Delete" style="margin-left:auto;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:#EF4444;background:#FEF2F2;border:1px solid #FECACA;cursor:pointer"><i data-lucide='trash-2' style='width:13px;height:13px'></i></button>`;
+                    const viewBtn= `<button onclick="window.navigate('customer-detail.html?id=${safeId}')" title="Open Profile" style="width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:#ffffff;background:linear-gradient(135deg,#7444F7,#5D2CE6);border:none;cursor:pointer;box-shadow:0 4px 10px rgba(108,59,245,0.28)"><i data-lucide='arrow-right' style='width:13px;height:13px'></i></button>`;
 
-                    return `<div style="background:#fff;border:1px solid #e2e8f0;${leftBorder}border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.04);display:flex;flex-direction:column;overflow:hidden;cursor:pointer;min-width:0;width:100%;box-sizing:border-box"
-                         onmouseover="this.style.boxShadow='0 8px 24px rgba(79,70,229,.1)';this.style.transform='translateY(-2px)';this.style.borderColor='#a5b4fc'"
-                         onmouseout="this.style.boxShadow='0 1px 3px rgba(15,23,42,.04)';this.style.transform='';this.style.borderColor='#e2e8f0'"
+                    return `<div style="background:#ffffff;border:1px solid #ECE8F8;border-radius:20px;box-shadow:0 6px 20px rgba(93,44,230,.04);display:flex;flex-direction:column;overflow:hidden;cursor:pointer;min-width:0;width:100%;box-sizing:border-box;transition:all .22s cubic-bezier(.4,0,.2,1)"
+                         onmouseover="this.style.boxShadow='0 14px 30px rgba(108,59,245,.13)';this.style.transform='translateY(-3px)';this.style.borderColor='#C4B5FD'"
+                         onmouseout="this.style.boxShadow='0 6px 20px rgba(93,44,230,.04)';this.style.transform='';this.style.borderColor='#ECE8F8'"
                          onclick="window.navigate('customer-detail.html?id=${safeId}&accountNo=${safeAcc}')">
+                        <div style="height:4px;width:100%;background:${topAccent}"></div>
                         <!-- Card Header -->
-                        <div style="padding:13px 16px;background:${headerBg};border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0">
-                            <div style="min-width:120px;flex:1;overflow:hidden">
-                                <div style="font-weight:800;font-size:.9rem;color:#0f172a;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word" title="${nameDisplay}">${nameDisplay}</div>
-                                <div style="font-size:.72rem;font-weight:700;color:#94a3b8;margin-top:2px;letter-spacing:.02em">${accDisplay}</div>
+                        <div style="padding:14px 16px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0">
+                            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
+                                <div style="width:38px;height:38px;border-radius:13px;background:${avatarGrad};color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;flex-shrink:0;box-shadow:0 4px 10px rgba(93,44,230,.18)">${initials}</div>
+                                <div style="min-width:0;flex:1;overflow:hidden">
+                                    <div style="font-weight:800;font-size:.88rem;color:#18142C;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word" title="${nameDisplay}">${nameDisplay}</div>
+                                    <div style="display:inline-block;font-size:.68rem;font-weight:700;color:#6C3BF5;background:#F3F0FF;padding:1px 7px;border-radius:6px;margin-top:3px;letter-spacing:.02em">${accDisplay}</div>
+                                </div>
                             </div>
                             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
-                                <span class="${badgeClass}" style="font-size:.65rem;white-space:nowrap;max-width:115px;overflow:hidden;text-overflow:ellipsis" title="${fullSt}">${stDisplay}</span>
+                                <span class="${badgeClass}" style="font-size:.63rem;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis" title="${fullSt}">${stDisplay}</span>
                                 ${todayBadge}
                             </div>
                         </div>
                         <!-- Card Body -->
-                        <div style="padding:12px 16px;flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;min-width:0">
+                        <div style="padding:0 16px 12px;flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">
+                            <div style="background:#FAF9FE;border:1px solid #F1EFF9;border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px 10px;min-width:0">
                                 <div style="min-width:0">
-                                    <div style="font-size:.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">LOAN AMOUNT</div>
-                                    <div style="font-size:.84rem;font-weight:700;color:#0f172a;line-height:1.2">${amtDisplay}</div>
+                                    <div style="font-size:.6rem;font-weight:800;color:#938DA8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">LOAN AMOUNT</div>
+                                    <div style="font-size:.83rem;font-weight:800;color:#18142C;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${amtDisplay}</div>
                                 </div>
                                 <div style="min-width:0">
-                                    <div style="font-size:.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">ARREARS</div>
-                                    <div style="font-size:.84rem;font-weight:800;color:${arrColor};line-height:1.2">${arrDisplay}</div>
+                                    <div style="font-size:.6rem;font-weight:800;color:#938DA8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">ARREARS</div>
+                                    <div style="font-size:.82rem;font-weight:800;color:${arr > 0 ? arrColor : '#10B981'};line-height:1.2">${arrDisplay}</div>
                                 </div>
-                                <div style="min-width:0">
-                                    <div style="font-size:.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">CATEGORY</div>
-                                    <div style="font-size:.76rem;font-weight:600;color:#4f46e5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${catDisplay}">${catDisplay}</div>
-                                </div>
-                                <div style="min-width:0">
-                                    <div style="font-size:.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">PHONE</div>
-                                    <div style="font-size:.76rem;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${phoneDisplay}</div>
-                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:0 2px">
+                                <span style="font-size:.71rem;font-weight:700;color:#5D2CE6;background:#F5F2FF;padding:3px 9px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%" title="${catDisplay}">${catDisplay}</span>
+                                <span style="font-size:.73rem;font-weight:600;color:#4E4A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${phoneDisplay}</span>
                             </div>
                         </div>
                         <!-- Card Footer Actions -->
-                        <div style="padding:9px 16px 12px;display:flex;align-items:center;gap:5px;border-top:1px solid #f1f5f9;flex-wrap:nowrap;min-width:0;overflow:hidden" onclick="event.stopPropagation()">
+                        <div style="padding:10px 16px 13px;display:flex;align-items:center;gap:6px;border-top:1px solid #F3F1FA;flex-wrap:nowrap;min-width:0;overflow:hidden" onclick="event.stopPropagation()">
                             ${callBtn}${waBtn}${locBtn}${delBtn}${viewBtn}
                         </div>
                     </div>`;
@@ -1359,7 +1372,7 @@
     </main>
 
     <script src="js/app.js?v=3.18"></script>
-    <script src="js/pdf-scanner.js?v=2.9"></script>
+    <script src="js/pdf-scanner.js?v=3.0"></script>
 <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="handleRestore(event)">
 <input type="file" id="pdfUploadInput" accept="application/pdf" style="display:none" onchange="handlePDFUpload(event)">
 

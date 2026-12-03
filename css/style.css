@@ -5,22 +5,24 @@
    ===================================================== */
 
 :root {
-    /* Brand Accent Colors (Royal Sapphire Blue Theme) */
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --primary-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-    --primary-glow: rgba(37, 99, 235, 0.24);
-    --accent-amber: #f5b041;
+    /* Brand Accent Colors (Vibrant Purple & Warm Pastel Theme) */
+    --primary: #6C3BF5;
+    --primary-hover: #5828E0;
+    --primary-gradient: linear-gradient(180deg, #7444F7 0%, #5D2CE6 100%);
+    --primary-glow: rgba(108, 59, 245, 0.25);
+    --accent-amber: #F4C430;
+    --accent-coral: #F78F5E;
+    --accent-cyan: #45C4E0;
     
-    --violet-50: #eff6ff;
-    --violet-100: #dbeafe;
-    --violet-200: #bfdbfe;
-    --violet-400: #60a5fa;
-    --violet-500: #3b82f6;
-    --violet-600: #2563eb;
-    --violet-700: #1d4ed8;
-    --violet-800: #1e40af;
-    --violet-900: #1e3a8a;
+    --violet-50: #f5f2ff;
+    --violet-100: #ebe6fc;
+    --violet-200: #ddd6fe;
+    --violet-400: #8b5cf6;
+    --violet-500: #7444f7;
+    --violet-600: #6c3bf5;
+    --violet-700: #5d2ce6;
+    --violet-800: #4c1d95;
+    --violet-900: #2e1065;
 
     /* Semantic Colors */
     --success: #10b981;
@@ -38,32 +40,33 @@
     --danger-border: #fecdd3;
     --danger-text: #be123c;
 
-    /* Neutral Colors (Crisp Ice-Blue & White) */
-    --surface: #f4f7fc;        /* Soft ice-blue off-white background */
+    /* Neutral Colors (Soft Lavender & Crisp Off-White) */
+    --surface: #FAF9FE;        /* Crisp off-white app shell */
+    --surface-outer: #EAE5FA;  /* Soft lavender outer canvas */
     --surface-card: #ffffff;   /* Crisp white card background */
-    --border: #e2e8f2;         /* Soft subtle border */
-    --border-light: #eef2f8;   /* Subtle divider border */
+    --border: #ebe8f5;         /* Soft subtle border */
+    --border-light: #f3f1fa;   /* Subtle divider border */
     
-    --text-primary: #0f172a;   /* Deep Navy Slate */
-    --text-secondary: #475569; /* Slate 600 */
-    --text-muted: #64748b;     /* Slate 500 */
-    --text-light: #94a3b8;     /* Slate 400 */
+    --text-primary: #18142C;   /* Deep Indigo Slate */
+    --text-secondary: #4e4a66; /* Muted Indigo Slate */
+    --text-muted: #76718e;     /* Soft Gray-Violet */
+    --text-light: #a39eb8;     /* Light Gray-Violet */
 
     /* Layout Dimensions */
-    --sidebar-w: 248px;
+    --sidebar-w: 244px;
     --header-h: 72px;
 
     /* Rounded Corners */
-    --radius-lg: 22px;
+    --radius-lg: 24px;
     --radius-md: 18px;
     --radius-sm: 12px;
 
     /* Soft Diffused Shadows */
-    --shadow-sm: 0 2px 12px rgba(15, 23, 42, 0.03), 0 1px 3px rgba(15, 23, 42, 0.02);
-    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(15, 23, 42, 0.02);
-    --shadow-lg: 0 14px 32px -6px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
-    --shadow-premium: 0 24px 48px -12px rgba(15, 23, 42, 0.14), 0 8px 16px -6px rgba(15, 23, 42, 0.05);
-    --shadow-glow: 0 8px 24px rgba(37, 99, 235, 0.2);
+    --shadow-sm: 0 4px 16px rgba(93, 44, 230, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02);
+    --shadow-md: 0 8px 24px rgba(93, 44, 230, 0.06), 0 2px 6px rgba(15, 23, 42, 0.02);
+    --shadow-lg: 0 16px 36px -6px rgba(93, 44, 230, 0.1), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+    --shadow-premium: 0 24px 48px -12px rgba(93, 44, 230, 0.14), 0 8px 16px -6px rgba(15, 23, 42, 0.05);
+    --shadow-glow: 0 8px 24px rgba(108, 59, 245, 0.25);
 
     /* Animation Transitions */
     --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
@@ -85,12 +88,13 @@ html {
 
 body {
     font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--surface);
+    background: var(--surface-outer);
     color: var(--text-primary);
     height: 100vh;
     display: flex;
     flex-direction: row;
     overflow: hidden;
+    padding: 12px;
     scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     font-size: 0;
@@ -124,41 +128,46 @@ body > * {
 .main-content {
     flex: 1;
     min-width: 0;
-    height: 100vh;
+    height: calc(100vh - 24px);
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     width: 100%;
     padding-top: 0;
+    padding-left: 20px;
+    margin-left: -20px;
+    border-radius: 28px;
     background: var(--surface);
+    box-shadow: 0 20px 50px rgba(93, 44, 230, 0.08);
     animation: pageFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .content-area {
     flex: 1;
-    padding: 20px 32px 36px;
+    padding: 20px 30px 36px;
     background: var(--surface);
-    max-width: 1500px;
+    max-width: 1520px;
     width: 100%;
     margin: 0 auto;
 }
 
 /* =====================================================
-   MODERN ROYAL BLUE LEFT SIDEBAR NAVIGATION
+   VIBRANT PURPLE PILL SIDEBAR NAVIGATION
    ===================================================== */
 .modern-top-nav {
-    background: #ffffff;
-    border-right: 1px solid #e5e7eb;
-    box-shadow: 2px 0 12px rgba(15, 23, 42, 0.03);
+    background: linear-gradient(180deg, #7444F7 0%, #5D2CE6 100%);
+    border-right: none;
+    border-radius: 22px;
+    box-shadow: 0 18px 40px rgba(93, 44, 230, 0.24);
     position: relative;
-    width: 248px;
-    min-width: 248px;
-    height: 100vh;
+    width: 244px;
+    min-width: 244px;
+    height: calc(100vh - 24px);
     z-index: 1000;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    color: #111827;
+    color: #ffffff;
 }
 
 .nav-container {
@@ -169,7 +178,7 @@ body > * {
     width: 100%;
     height: 100%;
     padding: 22px 16px 18px;
-    gap: 18px;
+    gap: 16px;
 }
 
 /* Branding */
@@ -179,8 +188,8 @@ body > * {
     gap: 12px;
     cursor: pointer;
     text-decoration: none;
-    padding: 4px 8px 16px;
-    border-bottom: 1px solid #f1f5f9;
+    padding: 4px 6px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
     flex-shrink: 0;
 }
 
@@ -188,11 +197,11 @@ body > * {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #ffffff;
-    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 14px;
     padding: 6px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
 .logo-wrapper img {
@@ -215,26 +224,26 @@ body > * {
 .nav-brand {
     font-size: 1.15rem;
     font-weight: 800;
-    color: #111827;
+    color: #ffffff;
     letter-spacing: -0.02em;
 }
 
 .system-name {
     font-size: 0.68rem;
     font-weight: 700;
-    color: #64748b;
+    color: rgba(255, 255, 255, 0.78);
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
 
 .powered-by {
     font-size: 0.58rem;
-    color: #94a3b8;
+    color: rgba(255, 255, 255, 0.62);
     margin-top: 1px;
 }
 
 .power-glow {
-    color: #16a34a;
+    color: #fde68a;
     font-weight: 700;
     transition: var(--transition);
 }
@@ -251,14 +260,16 @@ body > * {
     gap: 4px;
     overflow-y: auto;
     overflow-x: hidden;
-    scrollbar-width: thin;
+    scrollbar-width: none;
     flex: 1;
-    padding: 2px 0;
+    padding: 4px 0;
+    margin-right: -16px;
+    padding-right: 16px;
     max-width: none;
 }
 
 .nav-links::-webkit-scrollbar {
-    width: 4px;
+    width: 0px;
 }
 
 .nav-links .nav-link {
@@ -266,8 +277,8 @@ body > * {
     align-items: center;
     gap: 12px;
     padding: 10px 14px;
-    border-radius: 10px;
-    color: #475569;
+    border-radius: 14px;
+    color: rgba(255, 255, 255, 0.84);
     font-weight: 600;
     font-size: 0.85rem;
     text-decoration: none;
@@ -280,37 +291,41 @@ body > * {
 }
 
 .nav-links .nav-link:hover {
-    background: #f1f5f9;
-    color: #111827;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
     border-color: transparent;
     transform: translateX(2px);
 }
 
 .nav-links .nav-link.active {
-    background: linear-gradient(195deg, #27272a 0%, #18181b 100%);
-    color: #ffffff;
-    border: 1px solid #18181b;
+    background: var(--surface);
+    color: #5D2CE6;
+    border: 1px solid transparent;
+    border-radius: 16px 0 0 16px;
+    margin-right: -16px;
+    padding-right: 28px;
+    width: calc(100% + 16px);
     font-weight: 700;
-    box-shadow: 0 4px 12px rgba(24, 24, 27, 0.2);
+    box-shadow: -4px 6px 18px rgba(0, 0, 0, 0.08);
 }
 
 .nav-links .nav-link svg,
 .nav-links .nav-link i {
     width: 18px !important;
     height: 18px !important;
-    color: #64748b;
+    color: rgba(255, 255, 255, 0.86);
     transition: var(--transition);
     flex-shrink: 0;
 }
 
 .nav-links .nav-link:hover svg,
 .nav-links .nav-link:hover i {
-    color: #111827;
+    color: #ffffff;
 }
 
 .nav-links .nav-link.active svg,
 .nav-links .nav-link.active i {
-    color: #ffffff;
+    color: #5D2CE6;
 }
 
 /* Nav Bottom User Section */
@@ -320,7 +335,7 @@ body > * {
     justify-content: flex-start;
     gap: 12px;
     padding-top: 14px;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
     flex-shrink: 0;
 }
 
@@ -351,10 +366,10 @@ body > * {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: #f8fafc;
-    color: #18181b;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -363,9 +378,9 @@ body > * {
 }
 
 .nav-circle-btn:hover {
-    background: #18181b;
-    color: #ffffff;
-    border-color: #18181b;
+    background: #ffffff;
+    color: #5D2CE6;
+    border-color: #ffffff;
     transform: translateY(-1px);
 }
 
@@ -1201,6 +1216,7 @@ body > * {
         flex-direction: column;
         overflow-y: auto !important;
         height: auto;
+        padding: 0;
     }
 
     .modern-top-nav {
@@ -1208,7 +1224,8 @@ body > * {
         min-width: 0;
         height: auto;
         border-right: none;
-        border-bottom: 1px solid var(--border);
+        border-radius: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     .nav-container {
@@ -1242,6 +1259,9 @@ body > * {
         overflow: visible;
         width: 100%;
         padding-top: 0;
+        padding-left: 0;
+        margin-left: 0;
+        border-radius: 0;
     }
 
     .top-header {
